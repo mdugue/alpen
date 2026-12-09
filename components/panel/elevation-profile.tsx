@@ -15,9 +15,9 @@ const GRADIENT_COLORS = [
   { color: "oklch(0.6 0.18 30)", label: "9–12 %", max: 12 },
   { color: "oklch(0.45 0.16 350)", label: "> 12 %", max: Infinity },
 ];
-/** The steepest class also takes what no class matches – a `NaN` gradient. */
+/** The last class is open-ended, so only a gradient that is no number – which is no class – is left unpainted. */
 const colorFor = (g: number) =>
-  (GRADIENT_COLORS.find((c) => g < c.max) ?? GRADIENT_COLORS.at(-1))?.color;
+  GRADIENT_COLORS.find((c) => g < c.max)?.color ?? "transparent";
 
 const W = 360;
 const H = 96;

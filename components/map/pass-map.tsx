@@ -755,7 +755,6 @@ export const PassMap = ({
     if (ready) send({ bounds: scene.opening, type: "ready" });
   }, [ready, scene.opening, send]);
 
-  //
   // The selection is the trigger; the boxes are only looked up in it, and a
   // filtered list must not re-fly the camera – so they are read when the key
   // changes rather than followed.
