@@ -2,7 +2,12 @@
 import { useState } from "react";
 
 import type { DetailAsset, DetailData } from "@/lib/detail-assets";
-import type { PassPortrait, Photo, ProfileWithCoords } from "@/lib/types";
+import type {
+  PassPortrait,
+  Photo,
+  ProfileWithCoords,
+  RoadClasses,
+} from "@/lib/types";
 import useFetch from "@/lib/use-fetch";
 
 /** The ascent profiles of one entity, keyed as `routes.json` (`ascentKey`). */
@@ -35,6 +40,8 @@ export type DetailState =
       photos: Photo[];
       profiles: Profiles;
       portrait: PassPortrait | null;
+      /** What OSM classes the road under each ascent as (plan 37). */
+      roadClasses: Record<string, RoadClasses>;
       /** The photo URLs the browser could not load; see `useDetailState`. */
       broken: ReadonlySet<string>;
     }
@@ -76,6 +83,7 @@ export const detailState = (
     photos: fetched.data.photos,
     portrait: fetched.data.portrait ?? null,
     profiles: fetched.data.profiles ?? {},
+    roadClasses: fetched.data.roadClasses ?? {},
   };
 };
 
@@ -87,6 +95,11 @@ export const shownPhotos = (state: DetailState): Photo[] =>
 
 export const profilesOf = (state: DetailState): Profiles =>
   state.phase === "ready" ? state.profiles : {};
+
+export const roadClassesOf = (
+  state: DetailState,
+): Record<string, RoadClasses> =>
+  state.phase === "ready" ? state.roadClasses : {};
 
 /** The road's portrait once it is there; null while waiting and where there is none. */
 export const portraitOf = (state: DetailState): PassPortrait | null =>

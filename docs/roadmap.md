@@ -195,12 +195,20 @@ Overpass query along the routed ascent: share of road classes
 `motor_vehicle=no`. Yields a computed value per ascent; the editorial estimate
 remains as a correction. Runs in `data:build`, costs nothing.
 
+_Begun in [plan 37](plans/37-measured-scales.md): the class share per ascent
+(`bun run data:roadclass`), shown beside the editorial value as
+"abgeleitet"; `motor_vehicle=no` is not read yet._
+
 ## 6. Difficulty from the profile
 
 `profiles.json` contains everything needed: length, average gradient, steep
 sections, summit elevation. A climbbybike-style formula replaces the estimate;
 the editorial number can stay as "character". Show both, as the scales dialog
 promises honesty.
+
+_Done in [plan 37](plans/37-measured-scales.md), the second way round: the
+Fiets index stands beside the editorial number, which stays the one the
+filters read._
 
 ## 7. Ridden passes
 

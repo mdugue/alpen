@@ -8,6 +8,7 @@ import driveJson from "@/data/generated/drive-times.json";
 import openingsJson from "@/data/generated/openings.json";
 import photosJson from "@/data/generated/photos.json";
 import profilesJson from "@/data/generated/profiles.json";
+import roadClassesJson from "@/data/generated/road-classes.json";
 import routesJson from "@/data/generated/routes.json";
 import destinationsEn from "@/data/i18n/en/destinations.json";
 import passesEn from "@/data/i18n/en/passes.json";
@@ -91,6 +92,9 @@ const towns: Town[] = S.Towns.parse(townsJson);
 const destinations: Destination[] = S.Destinations.parse(destinationsJson);
 const routes: Record<string, RouteGeometry> = S.Routes.parse(routesJson);
 const climate: Record<string, ClimateYear> = S.Climate.parse(climateJson);
+/** What OSM classes the road under each ascent as (plan 37), for the detail files. */
+const roadClasses = S.RoadClassesFile.parse(roadClassesJson);
+
 /**
  * The opening days of past years, summarised once (`lib/openings.ts`): 24
  * shares and three days each way per pass, which is what the heuristic and
@@ -264,6 +268,7 @@ const getDetailAssets = (lang: Lang): DetailAssets => {
     profilesWithCoords(profiles, routes),
     photos,
     localizePortraits(portraits, portraitTranslations, lang),
+    roadClasses,
   );
   assertWritten(
     DETAIL_ASSET_DIR,

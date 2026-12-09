@@ -28,6 +28,24 @@ Bekanntheit ist nicht Schwierigkeit. Der Poggio und die Cipressa aus
 Mailand–Sanremo haben Bekanntheit 5 und Schwierigkeit 1. Maßstab für die
 Bekanntheit ist die Geschichte der großen Rundfahrten und Klassiker.
 
+### Daneben: was die Daten sagen
+
+Schwierigkeit und Verkehr lassen sich nachmessen, und das Panel zeigt neben
+der Einschätzung, was dabei herauskommt – immer mit „abgeleitet“:
+
+- **Schwierigkeit** aus dem Fiets-Index der schwersten Seite: Höhenmeter zum
+  Quadrat durch zehnmal die Strecke, plus ein Zuschlag für Gipfel über
+  1.000 m. Das ist das Maß, nach dem climbbybike Anstiege ordnet. Bei sechs
+  von zehn Straßen ergibt es dieselbe Stufe wie die Einschätzung, bei fast
+  allen übrigen eine daneben. Kurze, sehr steile Mauern wie die Mur de Huy
+  unterschätzt es, lange, hohe, sanfte Straßen wie den Bernina überschätzt es.
+- **Verkehr** aus der Straßenklasse, die OpenStreetMap der Straße gibt
+  (Fernstraße 5, Hauptstraße 4, Landstraße 3, Nebenstraße 2, alles darunter
+  1), gemittelt über dreißig Punkte jeder Auffahrt. Die Klasse sagt, wofür
+  eine Straße gebaut ist, nicht wie voll sie an einem Julisonntag ist.
+
+Gefiltert wird weiter nach der Einschätzung.
+
 ## Art und Merkmale
 
 Auch die **Art** einer Straße und ihre **Merkmale** sind redaktionelle

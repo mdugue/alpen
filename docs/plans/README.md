@@ -56,6 +56,7 @@ that goal; features that only add route-level precision rank last.
 | 34  | [Beyond the Alps](34-beyond-the-alps.md)                                  | "where" for weekends and winter           | M + XL | 25, 26, 14           | done – twenty ranges; stage-3 profiles and climate via `data:backfill`                              |
 | 35  | [The opening days of past years, and the state today](35-opening-days.md) | "when", honesty                           | M      | 04, 15, 02           | in progress (#110)                                                                                  |
 | 36  | [The drive from home](36-drive-from-home.md)                              | "where", destination first                | M      | 22, 30               | in progress                                                                                         |
+| 37  | [Measured difficulty and traffic](37-measured-scales.md)                  | honesty, "which roads"                    | S–M    | 04, 15               | in progress                                                                                         |
 | –   | UI/UX audit round (no plan document)                                      | "where", finding things, a11y             | M      | –                    | [in progress](https://github.com/mdugue/alpen/pull/47)                                              |
 
 Effort: S ≤ 1 day, M 2–3 days, L 4–6 days. 09, 10 and 11 can be interleaved

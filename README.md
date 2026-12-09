@@ -31,28 +31,29 @@ and the climate series are missing.
 
 ## Commands
 
-| Command                              | Purpose                                                                                 |
-| ------------------------------------ | --------------------------------------------------------------------------------------- |
-| `bun dev`                            | Development server                                                                      |
-| `bun run build` / `bun start`        | Production build and server                                                             |
-| `bun run typecheck`                  | `next typegen && tsc --noEmit` – the route types first, then the compiler               |
-| `bun run lint` / `bun run lint:fix`  | oxlint + oxfmt via ultracite (React Compiler and type-aware rules incl.)                |
-| `bun run seams` / `bun run palette`  | The two repo checks inside `lint`: the adapters, and the sRGB mirror                    |
-| `bun run data:build`                 | Fetch routes, elevation profiles, climate → `data/generated/` (resumable)               |
-| `bun run data:build --status`        | Show what is still missing and what it costs in Open-Meteo calls                        |
-| `bun run data:check`                 | Validate references and completeness of the data                                        |
-| `bun run data:locate [slug…]`        | Where a pass point belongs: DEM, road distance, OSM candidates (network)                |
-| `bun run data:photos`                | Wikimedia Commons photos per entity → `data/generated/photos.json`                      |
-| `bun run data:openings`              | Opening/closing days of the Swiss passes → `data/generated/openings.json`               |
-| `bun run data:drive`                 | Drive times by car from 40 cities → `data/generated/drive-times.json` (needs `ORS_KEY`) |
-| `bun run analyze:openings`           | The curated season windows against those opening days (offline)                         |
-| `bun run data:schema`                | Re-emit `data/schema/*.schema.json` from `lib/schema.ts`                                |
-| `bun run data:backfill`              | Drain the whole precomputation backlog in hourly batches                                |
-| `bun run test`                       | Unit tests next to the code                                                             |
-| `bun run e2e`                        | Build and drive the app in a headless Chrome                                            |
-| `bun run docs:diagrams`              | Render the docs' Mermaid blocks to `docs/diagrams/*.svg` (commit them)                  |
-| `bun run map:glyphs`                 | Rasterise Inter into MapLibre glyph atlases (committed, rarely needed)                  |
-| `bun run ui:init` / `bun run ui:add` | (Re)install the shadcn "mira" preset and components                                     |
+| Command                              | Purpose                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `bun dev`                            | Development server                                                                                           |
+| `bun run build` / `bun start`        | Production build and server                                                                                  |
+| `bun run typecheck`                  | `next typegen && tsc --noEmit` – the route types first, then the compiler                                    |
+| `bun run lint` / `bun run lint:fix`  | oxlint + oxfmt via ultracite (React Compiler and type-aware rules incl.)                                     |
+| `bun run seams` / `bun run palette`  | The two repo checks inside `lint`: the adapters, and the sRGB mirror                                         |
+| `bun run data:build`                 | Fetch routes, elevation profiles, climate → `data/generated/` (resumable)                                    |
+| `bun run data:build --status`        | Show what is still missing and what it costs in Open-Meteo calls                                             |
+| `bun run data:check`                 | Validate references and completeness of the data                                                             |
+| `bun run data:locate [slug…]`        | Where a pass point belongs: DEM, road distance, OSM candidates (network)                                     |
+| `bun run data:photos`                | Wikimedia Commons photos per entity → `data/generated/photos.json`                                           |
+| `bun run data:openings`              | Opening/closing days of the Swiss passes → `data/generated/openings.json`                                    |
+| `bun run data:drive`                 | Drive times by car from 40 cities → `data/generated/drive-times.json` (needs `ORS_KEY`)                      |
+| `bun run data:roadclass`             | OSM road class under every ascent → `data/generated/road-classes.json` (Overpass, falls back to the OSM API) |
+| `bun run analyze:openings`           | The curated season windows against those opening days (offline)                                              |
+| `bun run data:schema`                | Re-emit `data/schema/*.schema.json` from `lib/schema.ts`                                                     |
+| `bun run data:backfill`              | Drain the whole precomputation backlog in hourly batches                                                     |
+| `bun run test`                       | Unit tests next to the code                                                                                  |
+| `bun run e2e`                        | Build and drive the app in a headless Chrome                                                                 |
+| `bun run docs:diagrams`              | Render the docs' Mermaid blocks to `docs/diagrams/*.svg` (commit them)                                       |
+| `bun run map:glyphs`                 | Rasterise Inter into MapLibre glyph atlases (committed, rarely needed)                                       |
+| `bun run ui:init` / `bun run ui:add` | (Re)install the shadcn "mira" preset and components                                                          |
 
 ## Architecture in four sentences
 

@@ -203,7 +203,12 @@ export const panel = {
     beauty: "Schönheit",
     difficulty: "Schwierigkeit",
     fame: "Bekanntheit",
-    info: "Redaktionelle Einschätzung auf einer Skala von 1 bis 5, keine gemessenen Werte.",
+    info: "Redaktionelle Einschätzung auf einer Skala von 1 bis 5, keine gemessenen Werte. Daneben steht, wo es Daten gibt, was sich aus ihnen ableiten lässt: die Schwierigkeit aus dem Höhenprofil der schwersten Seite (Fiets-Index), der Verkehr aus der Straßenklasse in OpenStreetMap. Beides kann aus gutem Grund von der Einschätzung abweichen.",
+    /** The derived value beside an editorial one (plan 37). */
+    measured: {
+      difficulty: "abgeleitet {level} · Fiets-Index {fiets}",
+      traffic: "abgeleitet {level} · Straßenklasse laut OSM",
+    },
     title: "Bewertung",
     traffic: "Verkehr",
     /** The word beside the traffic dots, by value 1–5; index 0 is unused. */

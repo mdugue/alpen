@@ -668,6 +668,17 @@ export const DriveRow = z.record(
 );
 /** Key: origin slug. */
 export const DriveTimes = z.record(Slug, DriveRow);
+
+// ── Output of scripts/build-road-classes.ts (plan 37) ────────────────────────
+
+/**
+ * What OpenStreetMap classes the road under one ascent as: of its sampled
+ * points, how many lie on a way of each `highway` class ("primary": 18,
+ * "tertiary": 4). The measured half of the traffic scale (`lib/measured.ts`).
+ */
+export const RoadClasses = z.record(z.string(), z.number().int().min(0));
+/** Key: `${passSlug}:${index}`, like the profiles. */
+export const RoadClassesFile = z.record(z.string(), RoadClasses);
 // ── Output of scripts/build-photos.ts ────────────────────────────────────────
 
 /**
@@ -899,6 +910,7 @@ export const FILES = {
   "generated/photos.json": generated(Photos),
   "generated/profiles.json": generated(Profiles),
   "generated/rejected.json": generated(Rejected),
+  "generated/road-classes.json": generated(RoadClassesFile),
   "generated/routes-meta.json": generated(RoutesMeta),
   "generated/routes.json": generated(Routes),
   "generated/summits.json": generated(Summits),

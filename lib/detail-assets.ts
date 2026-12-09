@@ -6,6 +6,7 @@ import type {
   Photos,
   Portraits,
   ProfileWithCoords,
+  RoadClasses,
   Tour,
   Town,
 } from "@/lib/types";
@@ -64,6 +65,12 @@ export interface DetailData {
    * third of what the page carries otherwise.
    */
   portrait?: PassPortrait;
+  /**
+   * What OSM classes the road under each ascent as (plan 37), keyed like the
+   * profiles: the measured half of the traffic scale, read by the one panel
+   * that shows it (`measuredTraffic`).
+   */
+  roadClasses?: Record<string, RoadClasses>;
 }
 
 /** What the page knows about one entity's detail file before fetching it. */
@@ -152,6 +159,7 @@ export const detailAssets = (
   profiles: Record<string, ProfileWithCoords>,
   photos: Photos,
   portraits: Portraits,
+  roadClasses: Partial<Record<string, RoadClasses>> = {},
 ): { files: DetailFile[]; assets: DetailAssets } => {
   const files: DetailFile[] = [];
   const assets: DetailAssets = {};
@@ -175,10 +183,16 @@ export const detailAssets = (
       if (profile) own[key] = profile;
     }
     const portrait = portraits[pass.slug];
+    const classes: Record<string, RoadClasses> = {};
+    for (const [i] of pass.ascents.entries()) {
+      const c = roadClasses[ascentKey(pass.slug, i)];
+      if (c) classes[ascentKey(pass.slug, i)] = c;
+    }
     add("pass", pass.slug, {
       photos: photos[entityKey("pass", pass.slug)] ?? [],
       ...(portrait ? { portrait } : {}),
       ...(Object.keys(own).length ? { profiles: own } : {}),
+      ...(Object.keys(classes).length ? { roadClasses: classes } : {}),
     });
   }
   for (const tour of tours)

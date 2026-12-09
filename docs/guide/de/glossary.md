@@ -55,6 +55,13 @@ Seiten vorkommen – von „abgeleitet“ bis „zugeschneit“.
   (9 km, ab 2017) bilden sie das Standardmodell des Open-Meteo-Archivs, aus
   dem die Klimareihe jedes Passes stammt.
 
+## F
+
+- **Fiets-Index** – ein Maß für die Härte eines Anstiegs aus Höhenmetern,
+  Länge und Gipfelhöhe, benannt nach der niederländischen Radzeitschrift.
+  Die App zeigt ihn neben der redaktionellen Schwierigkeit, als abgeleiteten
+  Wert.
+
 ## G
 
 - **Gebirge** – die oberste Einteilung der Karte: die Alpen und die

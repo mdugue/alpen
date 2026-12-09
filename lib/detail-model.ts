@@ -8,11 +8,12 @@ import {
   destinationsOfTown,
 } from "@/lib/destination";
 import type { Bases, BaseVerdict, DerivedVerdict } from "@/lib/destination";
-import { portraitOf } from "@/lib/detail-state";
+import { portraitOf, profilesOf, roadClassesOf } from "@/lib/detail-state";
 import type { DetailState } from "@/lib/detail-state";
 import { driveText } from "@/lib/drive";
 import { fill, surfaceWord } from "@/lib/i18n";
 import type { Messages } from "@/lib/i18n";
+import { measuredDifficulty, measuredTraffic } from "@/lib/measured";
 import type { PageBundle } from "@/lib/page-data";
 import { periodIndex, periodLabel } from "@/lib/period";
 import { crossingOf } from "@/lib/portrait";
@@ -176,6 +177,13 @@ export interface PassModel extends Reaching {
      * heading.
      */
     shape: string | null;
+    /**
+     * The two scales the data can check, beside the editorial ones (plan
+     * 37): "abgeleitet 4 · Fiets-Index 9,8" from the profiles, "abgeleitet 3
+     * · Straßenklasse laut OSM" from the road classes. Null before the
+     * detail file has arrived and where there is nothing to measure.
+     */
+    measured: { difficulty: string | null; traffic: string | null };
   };
   /** The climate series and the bucket of the chosen half-month. */
   climate: ClimateYear | undefined;
@@ -310,6 +318,26 @@ const derivedText = (
 
 /** The crossing sentence, with each side named by its label. */
 /** The line over the ascents for a road whose top is not a saddle (`sentences.shape`). */
+/** The measured scales of one road, as the rating block shows them (plan 37). */
+const measuredText = (
+  pass: Pass,
+  detail: DetailState,
+  w: Messages,
+): PassModel["sentences"]["measured"] => {
+  const say = w.panel.rating.measured;
+  const difficulty = measuredDifficulty(pass, profilesOf(detail));
+  const traffic = measuredTraffic(pass, roadClassesOf(detail));
+  return {
+    difficulty:
+      difficulty &&
+      fill(say.difficulty, {
+        fiets: fmt(difficulty.fiets, 1, w.lang),
+        level: difficulty.level,
+      }),
+    traffic: traffic && fill(say.traffic, { level: traffic.level }),
+  };
+};
+
 const shapeText = (pass: Pass, w: Messages): string | null => {
   if (pass.type === "climb") return w.panel.ascents.climb;
   if (pass.type !== "spur") return null;
@@ -412,6 +440,7 @@ export const detailModel = (
       sentences: {
         climate: bucket ? climateText(pass, bucket, signals, period, w) : null,
         crossing: crossingText(pass, portrait, w),
+        measured: measuredText(pass, state.detail, w),
         note: pass.note,
         season: seasonText(pass, signals.opening, w),
         shape: shapeText(pass, w),

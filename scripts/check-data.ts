@@ -120,6 +120,7 @@ const [
   openings,
   origins,
   drive,
+  roadClasses,
 ] = await Promise.all([
   load("passes.json"),
   load("tours.json"),
@@ -141,6 +142,7 @@ const [
   load("generated/openings.json"),
   load("origins.json"),
   load("generated/drive-times.json"),
+  load("generated/road-classes.json"),
 ]);
 
 for (const file of Object.keys(FILES) as DataFileName[]) {
@@ -885,6 +887,16 @@ if (origins && drive && passes && tours && towns && destinations) {
         `Anreise ab ${o.slug}: ${missing} Ziele ohne Fahrzeit (bun run data:drive)`,
       );
   }
+}
+// The road classes (plan 37) are keyed like the routes; a key whose route
+// is gone measures a road that no longer exists, and the panel would never
+// read it – an error, as for every other generated file.
+if (roadClasses && routes) {
+  const orphans = Object.keys(roadClasses).filter((k) => !routes[k]);
+  if (orphans.length)
+    errors.push(
+      `road-classes.json: ${orphans.length} Auffahrten ohne Route (${orphans.slice(0, 3).join(", ")} …) – bun run data:roadclass --refresh`,
+    );
 }
 if (translationGaps.length)
   console.log(

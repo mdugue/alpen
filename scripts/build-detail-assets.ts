@@ -44,6 +44,7 @@ const profiles = await mustRead("generated/profiles.json");
 const routes = await mustRead("generated/routes.json");
 const portraits = await mustRead("portraits.json");
 const portraitsEn = await mustRead("i18n/en/portraits.json");
+const roadClasses = await mustRead("generated/road-classes.json");
 
 // The same functions `lib/data.ts` runs to derive the names: the file name is
 // a hash of what they return, so the two sides cannot spell this differently.
@@ -59,6 +60,7 @@ for (const lang of LANGS)
     withCoords,
     photos,
     localizePortraits(portraits, { en: portraitsEn }, lang),
+    roadClasses,
   ).files)
     byName.set(f.name, f);
 const files = [...byName.values()];
