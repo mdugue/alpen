@@ -4,6 +4,7 @@ import path from "node:path";
 
 import destinationsJson from "@/data/destinations.json";
 import climateJson from "@/data/generated/climate.json";
+import openingsJson from "@/data/generated/openings.json";
 import photosJson from "@/data/generated/photos.json";
 import profilesJson from "@/data/generated/profiles.json";
 import routesJson from "@/data/generated/routes.json";
@@ -27,6 +28,8 @@ import { MAP_ASSET_DIR, mapAssets } from "@/lib/map-assets";
 import type { MapAssets } from "@/lib/map-assets";
 import { nearbyTours, townRanges, townReach } from "@/lib/nearby";
 import type { NearbyTours, TownReach } from "@/lib/nearby";
+import { openingSummaries } from "@/lib/openings";
+import type { OpeningSummary } from "@/lib/openings";
 import { packPage } from "@/lib/page-wire";
 import type { PageWire } from "@/lib/page-wire";
 import { localizePortraits } from "@/lib/portrait";
@@ -86,6 +89,15 @@ const towns: Town[] = S.Towns.parse(townsJson);
 const destinations: Destination[] = S.Destinations.parse(destinationsJson);
 const routes: Record<string, RouteGeometry> = S.Routes.parse(routesJson);
 const climate: Record<string, ClimateYear> = S.Climate.parse(climateJson);
+/**
+ * The opening days of past years, summarised once (`lib/openings.ts`): 24
+ * shares and three days each way per pass, which is what the heuristic and
+ * the panel read. A record too short to count is left out, so its pass keeps
+ * the curated window.
+ */
+const openings: Record<string, OpeningSummary> = openingSummaries(
+  S.Openings.parse(openingsJson),
+);
 const profiles: Record<string, ElevationProfile> =
   S.Profiles.parse(profilesJson);
 const photos: Photos = S.Photos.parse(photosJson);
@@ -271,7 +283,7 @@ const getValleys = (): Record<string, number> =>
  * committed next to the measurements.
  */
 const getYears = (valleys: Record<string, number>): Years => {
-  const signals: Signals = { climate, valleys };
+  const signals: Signals = { climate, openings, valleys };
   const passYears: Record<string, Year> = {};
   for (const p of passes)
     passYears[p.slug] = passYear(p, signalsOf(signals, p.slug));
@@ -290,7 +302,9 @@ const getEntity = (selection: Selection, lang: Lang): Entity | undefined => {
   switch (selection.kind) {
     case "pass": {
       const pass = lists.passes.find((p) => p.slug === selection.slug);
-      return pass && { kind: "pass", pass };
+      return (
+        pass && { kind: "pass", opening: openings[pass.slug] ?? null, pass }
+      );
     }
     case "tour": {
       const tour = lists.tours.find((t) => t.slug === selection.slug);
@@ -406,6 +420,7 @@ export const getPageData = (lang: Lang): PageWire => {
     destinations: lists.destinations,
     detail: getDetailAssets(lang),
     nearbyTours: getNearbyTours(),
+    openings,
     passes: lists.passes,
     tours: lists.tours,
     townRanges: townRanges(passes, towns),

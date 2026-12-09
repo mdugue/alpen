@@ -75,6 +75,7 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
     climate,
     destinationMembers,
     destinations,
+    openings,
     passes,
     tours,
     townRanges,
@@ -135,7 +136,7 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
   /** What every list is built from besides the filters (`ListInputs`). */
   const inputs: ListInputs = {
     isFavorite,
-    signals: { climate, valleys },
+    signals: { climate, openings, valleys },
     w: t,
     years,
   };

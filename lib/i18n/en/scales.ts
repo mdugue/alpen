@@ -59,7 +59,7 @@ export const scales = {
       "**Derived, not measured:** The climate series applies to the summit elevation. The valley value is computed down at {lapse} to the lowest ascent start and is easily ± {error} °C off; passes without an ascent profile have none. The daylight is pure astronomy. In the detail, the reason stands under the status in one sentence, with number and source.",
     heading: "Status per period",
     intro:
-      "A heuristic from the typical opening window (to the half-month), summit elevation, season, the pass's climate series (2015–2024) and the daylight. It answers “how good is it to ride there in this half-month”, not just “can you get over”. For loops the worst value of their passes applies. No substitute for official closure information.",
+      "A heuristic from the typical opening window (to the half-month), summit elevation, season, the pass's climate series (2015–2024) and the daylight. For the Swiss passes whose opening and closing days alpen-paesse.ch collects, the window is replaced by the share of days the road was open in the last seasons (up to ten). It answers “how good is it to ride there in this half-month”, not just “can you get over”. For loops the worst value of their passes applies. No substitute for official closure information; for the Swiss passes, what the canton reports today stands above the forecast.",
     ladder: "**Four rungs, one ladder.** {text}",
     strip:
       "The strip of 24 cells shows the whole year at a glance – the chosen half-month is outlined, the closure hollow with a red edge. In the detail every cell explains itself on hover.",

@@ -29,6 +29,7 @@
 import { insideOf, isMember } from "../lib/destination";
 import { haversine } from "../lib/geo";
 import { DE } from "../lib/i18n/dictionaries";
+import { measuredWindow, openingSummary } from "../lib/openings";
 import {
   inBox,
   isTraverse,
@@ -115,6 +116,7 @@ const [
   destinationsEn,
   portraits,
   portraitsEn,
+  openings,
 ] = await Promise.all([
   load("passes.json"),
   load("tours.json"),
@@ -133,6 +135,7 @@ const [
   load("i18n/en/destinations.json"),
   load("portraits.json"),
   load("i18n/en/portraits.json"),
+  load("generated/openings.json"),
 ]);
 
 for (const file of Object.keys(FILES) as DataFileName[]) {
@@ -319,6 +322,36 @@ const checkRoutes = (p: Pass) => {
   }
 };
 
+/**
+ * The curated window of a pass with a record says what the record says: the
+ * heuristic reads the record (`lib/openings.ts`), but the window is what the
+ * page shows wherever a record is not loaded and what a reader of the file
+ * takes for the truth – and the record is what showed the curated closings
+ * were three weeks early on average (`bun run analyze:openings`).
+ */
+const checkOpenings = (p: Pass) => {
+  if (!p.alpenPaesse || !openings) return;
+  const record = openings[p.slug];
+  if (!record) {
+    warnings.push(`${p.slug}: Öffnungsdaten fehlen (bun run data:openings)`);
+    return;
+  }
+  if (record.allYear && p.season)
+    warnings.push(
+      `${p.slug}: laut alpen-paesse.ch ganzjährig offen, kuratiert ${windowText(p.season, DE)}`,
+    );
+  const summary = openingSummary(record);
+  const measured = summary && measuredWindow(summary);
+  if (!measured || !p.season) return;
+  // A season past the new year ends, as the curated field can say it, in
+  // late December.
+  const closes = measured[1] < measured[0] ? 12.5 : measured[1];
+  if (p.season.opens !== measured[0] || p.season.closes !== closes)
+    warnings.push(
+      `${p.slug}: Saisonfenster ${p.season.opens}–${p.season.closes} weicht von den Öffnungsdaten ab (${measured[0]}–${closes}, bun run analyze:openings)`,
+    );
+};
+
 const checkPasses = (list: Pass[]) => {
   dupes(list, "Pässe");
   // Folded names and aliases must be unique – search would find two passes.
@@ -366,6 +399,7 @@ const checkPasses = (list: Pass[]) => {
       );
 
     checkRoutes(p);
+    checkOpenings(p);
     if (climate && !(p.slug in climate))
       warnings.push(`${p.slug}: Klimareihe fehlt`);
     if (photos && !(entityKey("pass", p.slug) in photos))

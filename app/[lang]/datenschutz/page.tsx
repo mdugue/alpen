@@ -152,6 +152,20 @@ const DatenschutzPage = () => (
     </section>
 
     <section className="flex flex-col gap-2 text-sm">
+      <h2 className="text-base font-semibold">
+        Passzustand der Schweizer Pässe (alpen-paesse.ch)
+      </h2>
+      <p className="text-muted-foreground">
+        Den aktuell gemeldeten Zustand der Schweizer Pässe liest der Server der
+        App höchstens einmal je halbe Stunde von alpen-paesse.ch und hält ihn
+        zwischengespeichert. Ihr Browser stellt hierbei keine Verbindung zu
+        alpen-paesse.ch her; es werden keine Daten von Ihnen übertragen. Erst
+        wenn Sie den Link neben dem Zustand anklicken, öffnen Sie die Seite
+        selbst.
+      </p>
+    </section>
+
+    <section className="flex flex-col gap-2 text-sm">
       <h2 className="text-base font-semibold">Standort</h2>
       <p className="text-muted-foreground">
         Nur wenn Sie auf der Karte „Mein Standort“ drücken, fragt die App Ihren

@@ -120,6 +120,19 @@ export const panel = {
     snow: "Schnee · {days} von 15 Tagen",
     title: "Jahresklima",
   },
+  /**
+   * The live line over the forecast: what the canton reported today, in its
+   * own words, with the time and the source (`lib/closures.ts`).
+   */
+  closure: {
+    closed: "Jetzt gesperrt",
+    open: "Jetzt offen",
+    /** The canton's own words, quoted. */
+    quote: "„{label}“",
+    since: "seit {when} Schweizer Zeit",
+    source: "alpen-paesse.ch",
+    sourceLabel: "Aktueller Stand bei alpen-paesse.ch",
+  },
   /** The area panel: what it holds and how one gets there. */
   destination: {
     baseMark: "Standort",

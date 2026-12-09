@@ -49,6 +49,10 @@ export const status = {
     heat: "Around {tmax} °C in the valley in the afternoon (derived from the summit value, ± {error} °C) – from late morning on only the top is pleasant.",
     outsideSeason: "Outside the typical season.",
     outsideWindow: "Outside the typical opening window ({window}).",
+    recordClosed:
+      "In {from}–{to} the road was open on only {pct} % of the days of this period (≈ {days} of 15; the cantons' opening dates, collected by alpen-paesse.ch).",
+    recordEdge:
+      "In {from}–{to} the road was open on {pct} % of the days of this period (≈ {days} of 15; the cantons' opening dates, collected by alpen-paesse.ch) – openings and closures shift by weeks from one winter to the next.",
     shortDay:
       "Only {hours} hours of daylight, sunset around {sunset} – tight for a long loop.",
     snow: "Snowfall on {pct} % of days (≈ {days} of 15, climate series 2015–2024) – the road usually stays rideable, but the period cannot be planned on.",
@@ -100,6 +104,8 @@ export const status = {
       "Rideable all year (cleared in winter); snow and cold depending on altitude.",
     likePasses: "as its passes",
     maintained: " (serviced toll road, cleared)",
+    record:
+      "Usually opens around {opens} (earliest {opensEarliest}, latest {opensLatest}), winter closure usually from {closes} – the cantons' opening dates {from}–{to}, collected by alpen-paesse.ch.",
     tourOwn: "Typically {window}.",
     tourPasses: "Rideable as long as the loop's passes are open.",
     typical: "Typically open {window}{maintained}.",

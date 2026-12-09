@@ -823,12 +823,13 @@
   "difficulty": 4,
   "traffic": 2,
   "season": {
-   "opens": 5.5,
-   "closes": 10.5,
+   "opens": 6,
+   "closes": 11.5,
    "maintained": false
   },
   "note": "Zubringer zum Stelvio. Sperre meist Ende Oktober/November.",
   "quaeldich": "umbrailpass",
+  "alpenPaesse": "umbrailpass",
   "ascents": [
    {
     "from": {
@@ -856,11 +857,12 @@
   "traffic": 3,
   "season": {
    "opens": 6,
-   "closes": 10.5,
+   "closes": 11,
    "maintained": false
   },
   "note": "Wintersperre meist Ende Oktober/Anfang November. Blick auf Rhonegletscher und Grimsel-Serpentinen.",
   "quaeldich": "furkapass",
+  "alpenPaesse": "furkapass",
   "ascents": [
    {
     "from": {
@@ -895,11 +897,12 @@
   "traffic": 3,
   "season": {
    "opens": 6,
-   "closes": 10.5,
+   "closes": 11,
    "maintained": false
   },
   "note": "Sperre meist Ende Oktober/November. Stauseen und Granit.",
   "quaeldich": "grimselpass",
+  "alpenPaesse": "grimselpass",
   "ascents": [
    {
     "from": {
@@ -933,12 +936,13 @@
   "difficulty": 4,
   "traffic": 3,
   "season": {
-   "opens": 6,
-   "closes": 10.5,
+   "opens": 6.5,
+   "closes": 11,
    "maintained": false
   },
   "note": "Sperre meist Ende Oktober/November. Gleichmäßige Steigung, Steingletscher-Panorama.",
   "quaeldich": "sustenpass",
+  "alpenPaesse": "sustenpass",
   "ascents": [
    {
     "from": {
@@ -976,11 +980,12 @@
   "traffic": 2,
   "season": {
    "opens": 6,
-   "closes": 10.5,
+   "closes": 11,
    "maintained": false
   },
   "note": "Höchster Schweizer Straßenpass ganz im Land. Sperre meist Mitte/Ende Oktober.",
   "quaeldich": "nufenenpass",
+  "alpenPaesse": "nufenenpass",
   "ascents": [
    {
     "from": {
@@ -1028,6 +1033,7 @@
   },
   "note": "Tremola-Pflasterserpentinen. Passstraße meist bis Ende Oktober/November offen.",
   "quaeldich": "st-gotthardpass",
+  "alpenPaesse": "gotthardpass",
   "ascents": [
    {
     "from": {
@@ -1064,12 +1070,13 @@
   "difficulty": 4,
   "traffic": 1,
   "season": {
-   "opens": 6,
-   "closes": 10.5,
+   "opens": 5.5,
+   "closes": 11,
    "maintained": false
   },
   "note": "Autofrei (nur Postbus). Sperre meist ab Ende Oktober. Eiger-Nordwand-Blick.",
   "quaeldich": "grosse-scheidegg",
+  "alpenPaesse": "grosse-scheidegg",
   "ascents": [
    {
     "from": {
@@ -1137,6 +1144,7 @@
   "traffic": 5,
   "season": null,
   "note": "Die Hauptstraße von Luzern ins Berner Oberland, breit und stark befahren. Kurz auf beiden Seiten, ganzjährig offen; als Verbindung zu Grimsel und Susten unvermeidlich.",
+  "alpenPaesse": "bruenigpass",
   "ascents": [
    {
     "from": {
@@ -1176,6 +1184,7 @@
   },
   "note": "Sperre meist Ende Oktober/November.",
   "quaeldich": "klausenpass",
+  "alpenPaesse": "klausenpass",
   "ascents": [
    {
     "from": {
@@ -1210,11 +1219,12 @@
   "traffic": 2,
   "season": {
    "opens": 5.5,
-   "closes": 11,
+   "closes": 12,
    "maintained": false
   },
   "note": "Sperre meist Anfang November. Ruhige Straße parallel zur Rhätischen Bahn.",
   "quaeldich": "albulapass",
+  "alpenPaesse": "albulapass",
   "ascents": [
    {
     "from": {
@@ -1253,11 +1263,12 @@
   "traffic": 3,
   "season": {
    "opens": 6,
-   "closes": 10,
+   "closes": 10.5,
    "maintained": false
   },
   "note": "Passstraße (nicht Tunnel) meist ab Mitte Oktober gesperrt.",
   "quaeldich": "col-du-grand-saint-bernard",
+  "alpenPaesse": "grosser-sankt-bernhard",
   "ascents": [
    {
     "from": {
@@ -3145,6 +3156,7 @@
   "season": null,
   "note": "Ganzjährig offen, breite Straße mit Verkehr.",
   "quaeldich": "simplonpass",
+  "alpenPaesse": "simplonpass",
   "ascents": [
    {
     "from": {
@@ -3247,13 +3259,10 @@
   "fame": 2,
   "difficulty": 2,
   "traffic": 2,
-  "season": {
-   "opens": 5.5,
-   "closes": 11.5,
-   "maintained": false
-  },
+  "season": null,
   "note": "Sperre wetterabhängig ab November, oft länger offen als die Nachbarn.",
   "quaeldich": "lukmanierpass",
+  "alpenPaesse": "lukmanierpass",
   "ascents": [
    {
     "from": {
@@ -3349,12 +3358,13 @@
   "difficulty": 3,
   "traffic": 3,
   "season": {
-   "opens": 5.5,
-   "closes": 11,
+   "opens": 5,
+   "closes": 11.5,
    "maintained": false
   },
   "note": "Sperre meist ab November. Leuchtturm am Scheitel.",
   "quaeldich": "oberalppass",
+  "alpenPaesse": "oberalppass",
   "ascents": [
    {
     "from": {
@@ -3394,6 +3404,7 @@
   },
   "note": "Alte Passstraße parallel zur Autobahn. Sperre meist ab November.",
   "quaeldich": "san-bernardino-pass",
+  "alpenPaesse": "san-bernardinopass",
   "ascents": [
    {
     "from": {
@@ -3430,12 +3441,13 @@
   "difficulty": 4,
   "traffic": 2,
   "season": {
-   "opens": 5.5,
-   "closes": 11,
+   "opens": 5,
+   "closes": 12,
    "maintained": false
   },
   "note": "Italienische Südrampe mit Kehrenwand ist ein Highlight. Sperre meist ab November.",
   "quaeldich": "spluegenpass",
+  "alpenPaesse": "spluegenpass",
   "ascents": [
    {
     "from": {
@@ -3474,6 +3486,7 @@
   "season": null,
   "note": "Ganzjährig geräumt, Verkehr Richtung Engadin.",
   "quaeldich": "julierpass",
+  "alpenPaesse": "julierpass",
   "ascents": [
    {
     "from": {
@@ -3582,6 +3595,7 @@
   "season": null,
   "note": "Ganzjährig offen; Kehrenwand ganz oben, davor langes Tal.",
   "quaeldich": "malojapass",
+  "alpenPaesse": "malojapass",
   "ascents": [
    {
     "from": {
@@ -3610,6 +3624,7 @@
   "season": null,
   "note": "Ganzjährig offen, Gletscherblick beim Lago Bianco.",
   "quaeldich": "berninapass",
+  "alpenPaesse": "berninapass",
   "ascents": [
    {
     "from": {
@@ -3643,12 +3658,13 @@
   "difficulty": 3,
   "traffic": 2,
   "season": {
-   "opens": 5.5,
-   "closes": 10.5,
+   "opens": 5,
+   "closes": 12.5,
    "maintained": false
   },
   "note": "Sperre meist ab Ende Oktober/November.",
   "quaeldich": "flueelapass",
+  "alpenPaesse": "flueelapass",
   "ascents": [
    {
     "from": {
@@ -3751,6 +3767,7 @@
   "season": null,
   "note": "Ganzjährig offen, durch den Nationalpark.",
   "quaeldich": "ofenpass",
+  "alpenPaesse": "ofenpass",
   "ascents": [
    {
     "from": {
@@ -10601,11 +10618,12 @@
   "difficulty": 4,
   "traffic": 1,
   "season": {
-   "opens": 5.5,
-   "closes": 10.5,
+   "opens": 6,
+   "closes": 11,
    "maintained": false
   },
   "note": "Zwischen Muotatal und Klöntal, für Autos an Sonn- und Feiertagen gesperrt – dann gehört die Straße den Rädern. Schmal, steil und mit dem Klöntalersee als Belohnung auf der Ostseite.",
+  "alpenPaesse": "pragelpass",
   "ascents": [
    {
     "from": {
@@ -10635,11 +10653,12 @@
   "difficulty": 4,
   "traffic": 1,
   "season": {
-   "opens": 5,
-   "closes": 11,
+   "opens": 5.5,
+   "closes": 11.5,
    "maintained": false
   },
   "note": "Von Giswil am Sarnersee hinauf nach Sörenberg, lang und gleichmäßig steil. Oben weite Alpweiden unter dem Brienzer Rothorn; im Winter gesperrt.",
+  "alpenPaesse": "glaubenbielenpass",
   "ascents": [
    {
     "from": {
@@ -10667,10 +10686,11 @@
   "traffic": 1,
   "season": {
    "opens": 5,
-   "closes": 11,
+   "closes": 11.5,
    "maintained": false
   },
   "note": "Der stille Nachbar des Glaubenbielen, von Sarnen ins Entlebuch. Lange Rampen durch Wald, oben Moorlandschaft; im Winter gesperrt und auch im Sommer kaum befahren.",
+  "alpenPaesse": "glaubenbergpass",
   "ascents": [
    {
     "from": {
@@ -10737,6 +10757,7 @@
   "traffic": 2,
   "season": null,
   "note": "Zwischen Schwyz und dem Sihltal, steil und kurz. Ganzjährig geräumt; oben der Blick auf die Mythen, die den ganzen Anstieg über im Rücken stehen.",
+  "alpenPaesse": "ibergereggpass",
   "ascents": [
    {
     "from": {
@@ -10897,10 +10918,11 @@
   "traffic": 2,
   "season": {
    "opens": 6,
-   "closes": 10.5,
+   "closes": 12,
    "maintained": false
   },
   "note": "Der Grenzübergang zwischen Livigno und dem Berninagebiet, meist als Teil der Runde über Bernina und Foscagno gefahren. Hoch, kahl und im Winter gesperrt.",
+  "alpenPaesse": "forcola-di-livigno",
   "ascents": [
    {
     "from": {

@@ -61,6 +61,8 @@ export const de = {
   },
   /** The half-month as the whole app says it: "Anfang Oktober", "Ende Mai". */
   calendar: {
+    /** One day of the year: "6. Juni". */
+    day: "{day}. {month}",
     early: "Anfang {month}",
     late: "Ende {month}",
     months: [

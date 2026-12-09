@@ -2,6 +2,7 @@ import type { DestinationMembers } from "@/lib/destination";
 import type { DetailAssets } from "@/lib/detail-assets";
 import type { MapAssets } from "@/lib/map-assets";
 import type { NearbyTours, TownReach } from "@/lib/nearby";
+import type { OpeningSummary } from "@/lib/openings";
 import type { RangeName } from "@/lib/regions";
 import type { PassIndex, TownIndex, Years } from "@/lib/status";
 import type { ClimateYear, Destination, Pass, Tour, Town } from "@/lib/types";
@@ -44,6 +45,12 @@ export interface PageData {
   /** One URL per entity for its profiles and photos; see `lib/detail-assets.ts`. */
   detail: DetailAssets;
   climate: Record<string, ClimateYear>;
+  /**
+   * What the canton's opening days of past years say, per pass that has a
+   * record (`lib/openings.ts`); it replaces the curated window in the verdict
+   * and in the season line.
+   */
+  openings: Record<string, OpeningSummary>;
   /** Lowest ascent start per pass, for the derived valley heat (`lib/status.ts`). */
   valleys: Record<string, number>;
   /**

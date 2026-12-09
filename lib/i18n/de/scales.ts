@@ -67,7 +67,7 @@ export const scales = {
       "**Abgeleitet, nicht gemessen:** Die Klimareihe gilt für die Passhöhe. Der Talwert wird mit {lapse} bis zum tiefsten Anstiegsbeginn heruntergerechnet und liegt gut ± {error} °C daneben; für Pässe ohne Anstiegsprofil gibt es ihn nicht. Das Tageslicht ist reine Astronomie. Im Detail steht unter dem Status der Grund in einem Satz, mit Zahl und Herkunft.",
     heading: "Status je Zeitraum",
     intro:
-      "Heuristik aus typischem Öffnungsfenster (halbmonatsgenau), Passhöhe, Jahreszeit, der Klimareihe des Passes (2015–2024) und dem Tageslicht. Sie beantwortet „wie gut ist es, dort in diesem Halbmonat zu fahren“, nicht nur „kommt man drüber“. Für Rundtouren gilt der schlechteste Wert ihrer Pässe. Ersetzt keine amtliche Sperrauskunft.",
+      "Heuristik aus typischem Öffnungsfenster (halbmonatsgenau), Passhöhe, Jahreszeit, der Klimareihe des Passes (2015–2024) und dem Tageslicht. Bei den Schweizer Pässen, deren Öffnungs- und Sperrtage alpen-paesse.ch sammelt, tritt an die Stelle des Fensters der Anteil der Tage, an denen die Straße in den letzten (bis zu zehn) Jahren offen war. Sie beantwortet „wie gut ist es, dort in diesem Halbmonat zu fahren“, nicht nur „kommt man drüber“. Für Rundtouren gilt der schlechteste Wert ihrer Pässe. Ersetzt keine amtliche Sperrauskunft; für die Schweizer Pässe steht über der Wettervorhersage, was der Kanton heute meldet.",
     /** The paragraph generated from the signals (`ladderText`), under its lead. */
     ladder: "**Vier Stufen, eine Leiter.** {text}",
     strip:

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { Closure } from "@/components/panel/closure";
 import { Weather } from "@/components/panel/weather";
 import { WeatherSkeleton } from "@/components/panel/weather-forecast";
 import { WeatherSlot } from "@/components/panel/weather-slot";
@@ -82,6 +83,13 @@ const EntityPage = async ({ params }: Props) => {
   if (!places) return null;
   return (
     <WeatherSlot selection={selection}>
+      {entity.kind === "pass" && entity.pass.alpenPaesse && (
+        // Its own boundary, without a fallback: the line is short, and the
+        // forecast's skeleton below already says something is on its way.
+        <Suspense>
+          <Closure slug={entity.pass.alpenPaesse} />
+        </Suspense>
+      )}
       <Suspense fallback={<WeatherSkeleton />}>
         <Weather places={places} />
       </Suspense>

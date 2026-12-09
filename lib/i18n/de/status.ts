@@ -59,6 +59,11 @@ export const status = {
     heat: "Im Tal um {tmax} °C am Nachmittag (aus dem Gipfelwert abgeleitet, ± {error} °C) – ab dem späten Vormittag nur noch oben angenehm.",
     outsideSeason: "Außerhalb der typischen Saison.",
     outsideWindow: "Außerhalb des typischen Öffnungsfensters ({window}).",
+    /** The window measured rather than curated: the canton's opening days of past years. */
+    recordClosed:
+      "{from}–{to} war die Straße in dieser Zeit nur an {pct} % der Tage offen (≈ {days} von 15; Öffnungsdaten der Kantone, gesammelt von alpen-paesse.ch).",
+    recordEdge:
+      "{from}–{to} war die Straße in dieser Zeit an {pct} % der Tage offen (≈ {days} von 15; Öffnungsdaten der Kantone, gesammelt von alpen-paesse.ch) – Öffnung und Sperrung verschieben sich je nach Winter um Wochen.",
     shortDay:
       "Nur {hours} Stunden Tageslicht, Sonnenuntergang gegen {sunset} – für eine lange Runde wird es knapp.",
     snow: "Schneefall an {pct} % der Tage (≈ {days} von 15, Klimareihe 2015–2024) – meist bleibt die Straße befahrbar, planbar ist der Zeitraum aber nicht.",
@@ -123,6 +128,9 @@ export const status = {
     /** The short form for a loop row without a window of its own. */
     likePasses: "wie ihre Pässe",
     maintained: " (bewirtschaftete Mautstraße, wird geräumt)",
+    /** The season as the canton's opening days of past years say it. */
+    record:
+      "Geöffnet meist um den {opens} (frühestens {opensEarliest}, spätestens {opensLatest}), Wintersperre meist ab dem {closes} – Öffnungsdaten {from}–{to} der Kantone, gesammelt von alpen-paesse.ch.",
     tourOwn: "Typisch {window}.",
     tourPasses: "Fahrbar, solange die Pässe der Runde offen sind.",
     typical: "Typisch offen {window}{maintained}.",
