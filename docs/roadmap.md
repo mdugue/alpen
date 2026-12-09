@@ -179,6 +179,15 @@ someone can ask from whatever assistant they use. Provider-neutral by
 definition, cheap because the functions exist, and a second door to the
 same data. After the spike, if the answers hold up.
 
+A third door already stands open: the page's agent bridge (UI SDK's
+`createAgent`, registered through WebMCP, see
+[`ui-conventions.md`](./ui-conventions.md#every-control-is-a-part-so-an-agent-can-use-it)).
+An agent built into the visitor's browser reads the parts by name and sets
+the half-month, the filters and the selection through them – no model on our
+side and no route to budget. It answers "can the app be driven" for free;
+the spike still has to answer whether a model judges the data well, which the
+bridge, seeing only what is on screen, cannot.
+
 ## 5. Traffic from data instead of gut feeling
 
 Overpass query along the routed ascent: share of road classes

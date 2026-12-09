@@ -111,7 +111,7 @@ export default defineConfig({
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
     // The component layer: UI SDK parts wearing the "mira" classes. It keeps
-    // the shape the shadcn preset gave it (function declarations, cva
+    // the shape the shadcn preset first gave it (function declarations, cva
     // variants, recharts' own typings in `chart.tsx`), which the preset's
     // rules reject wholesale; formatted like the rest, linted once it is
     // rewritten in the project's idiom.

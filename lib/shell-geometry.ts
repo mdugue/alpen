@@ -70,8 +70,8 @@ export interface ShellSheet {
   /**
    * What the drawer keeps free of the viewport edge – its own `--drawer-inset`,
    * measured off a mounted popup (`useSheetInset`, components/mobile-sheet.tsx)
-   * rather than copied: the token is set in `components/ui/drawer.tsx`, which
-   * `bun run ui:init` rewrites.
+   * rather than copied: the token is set in `components/ui/drawer.tsx`, and a
+   * copy here would go stale the first time the card's spacing changed.
    */
   inset: number;
 }

@@ -738,3 +738,42 @@ test("10 · the page follows the OS into the dark, and the corner carries only w
       "the map back on north and the compass gone with it",
     );
   }));
+
+test("11 · an agent reads the page and drives it through the bridge, not the pixels", () =>
+  withPage(app, "agent", {}, async (page) => {
+    await page.waitFor(PASS_ROW);
+    await waitUntil(
+      () => page.evaluate<boolean>("!!window.__alpenAgent"),
+      "the agent bridge to start",
+    );
+    // The snapshot lists the parts by their accessible names: the half-month
+    // and a road's row are the two steps every question starts with.
+    const listed = await page.evaluate<string>(
+      `JSON.stringify(window.__alpenAgent.snapshot().map((c) => [c.component, c.label]))`,
+    );
+    const parts = JSON.parse(listed) as [string, string | undefined][];
+    expect(parts).toContainEqual(["slider", "Zeitraum"]);
+    expect(
+      parts.some(
+        ([kind, label]) =>
+          kind === "button" && label?.startsWith("Col du Galibier"),
+      ),
+    ).toBe(true);
+
+    // A step through the slider's own API reaches the reducer like a drag.
+    const moved = await page.evaluate<boolean>(
+      `window.__alpenAgent.act({ steps: [{ ref: "Zeitraum", action: "setValue", args: [10] }] }).then((r) => r.ok)`,
+    );
+    expect(moved).toBe(true);
+    await page.waitForAttribute(SLIDER, "aria-valuetext", /^Anfang Juni:/u);
+
+    // And a press on a row selects it, as a person's would.
+    const pressed = await page.evaluate<boolean>(
+      `(() => { const row = window.__alpenAgent.snapshot().find((c) => c.component === "button" && c.label?.startsWith("Col du Galibier")); return window.__alpenAgent.act({ steps: [{ ref: row.ref, action: "press" }] }).then((r) => r.ok); })()`,
+    );
+    expect(pressed).toBe(true);
+    await waitUntil(
+      async () => (await page.path()) === "/pass/col-du-galibier",
+      "the Galibier selected by the agent's press",
+    );
+  }));

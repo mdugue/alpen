@@ -1,7 +1,8 @@
 "use client";
 
-import { useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
+import { startAgentBridge } from "@/components/agent-bridge";
 import { AppHeader } from "@/components/app-header";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { useT } from "@/components/i18n";
@@ -101,6 +102,8 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
     initialState,
   );
   const intent = useHashAdapter(state, dispatch, lang);
+  // The agent bridge (WebMCP) over the UI SDK parts; once per document.
+  useEffect(startAgentBridge, []);
   useStorageAdapter(state);
   const {
     compare,
