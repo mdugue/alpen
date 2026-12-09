@@ -746,10 +746,12 @@ test("11 · an agent reads the page and drives it through the bridge, not the pi
       () => page.evaluate<boolean>("!!window.__alpenAgent"),
       "the agent bridge to start",
     );
-    // The snapshot lists the parts by their accessible names: the half-month
-    // and a road's row are the two steps every question starts with.
+    // The parts are found by their accessible names: the half-month and a
+    // road's row are the two steps every question starts with. A long list
+    // runs past the snapshot's first hundred, so they are asked for by kind,
+    // the way the snapshot's last entry tells an agent to.
     const listed = await page.evaluate<string>(
-      `JSON.stringify(window.__alpenAgent.snapshot().map((c) => [c.component, c.label]))`,
+      `Promise.all([window.__alpenAgent.query({ kind: "slider" }), window.__alpenAgent.query({ text: "Galibier" })]).then((found) => JSON.stringify(found.flat().map((c) => [c.component, c.label])))`,
     );
     const parts = JSON.parse(listed) as [string, string | undefined][];
     expect(parts).toContainEqual(["slider", "Zeitraum"]);

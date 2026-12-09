@@ -197,7 +197,10 @@ export const MobileSheet = ({
           // be larger than the sheet, so this is what makes 0.92 reachable.
           "h-[calc(var(--sheet-top)*100dvh-var(--drawer-inset))]",
           // Behind a sheet stacked on it: up or down to just above that one.
-          "[transform:translateY(calc(var(--drawer-stack,0)*var(--front-offset,0px)))] [transition:transform_450ms_cubic-bezier(0.22,1,0.36,1)]",
+          // Keyed to the attribute, not scaled by `--drawer-stack`: that
+          // value settles well short of 1 for one sheet in front (≈ 0.6), so
+          // the sheet behind would stop level with the front one's top.
+          "[transition:transform_450ms_cubic-bezier(0.22,1,0.36,1)] data-nested-open:[transform:translateY(var(--front-offset,0px))]",
         )}
         style={
           {

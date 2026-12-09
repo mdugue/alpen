@@ -256,9 +256,9 @@ property.
 **Opened from a row, the detail is a drawer _on_ the list, not merely over it.**
 UI SDK reads a drawer whose trigger stands inside another drawer as nested and
 stacks the two – the one behind carries `data-nested-open` and a
-`--drawer-stack` that runs from 0 to 1, and with it scales back, dims and
-moves to just above the one in front (`--front-offset`, from the `front` snap
-the shell hands it) – which is exactly what going back to the list means. Our
+`--drawer-stack` that grows while the front one opens; it scales back and dims
+with that value and, on the attribute, moves to just above the one in front
+(`--front-offset`, from the `front` snap the shell hands it) – which is exactly what going back to the list means. Our
 drawers are opened by the state, not by a trigger, so the detail renders a
 hidden `DrawerTrigger` inside the list's sheet: without it the library has
 nothing to find the parent by, and the two simply overlap. A detail opened from

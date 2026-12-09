@@ -252,62 +252,67 @@ export const SeasonBand = ({
         format={(i) => spoken(band.bars[i] ?? bar, band.lat, t)}
         onValueChange={(v) => go(typeof v === "number" ? v : (v[0] ?? index))}
       >
-        <SliderControl className="relative flex cursor-pointer touch-none items-stretch">
-          {/* The columns carry no gap of their own: each is exactly 1/24 wide,
+        {/* Control, columns and track share one grid cell: the track has to
+            be as large as the rail, and UI SDK pins it `position: relative`,
+            so it cannot be laid over the columns absolutely. */}
+        <SliderControl className="grid cursor-pointer touch-none">
+          <div className="col-start-1 row-start-1 flex items-stretch">
+            {/* The columns carry no gap of their own: each is exactly 1/24 wide,
               so the thumb lines up with them at any width. The visual gap is
               each column's own inset. */}
-          {band.bars.map((b, i) => (
-            <span
-              key={b.period}
-              className="relative flex flex-1 flex-col gap-0.5 px-px"
-            >
-              {i === todayIndex && (
+            {band.bars.map((b, i) => (
+              <span
+                key={b.period}
+                className="relative flex flex-1 flex-col gap-0.5 px-px"
+              >
+                {i === todayIndex && (
+                  <span
+                    aria-hidden
+                    className="bg-foreground/45 absolute inset-x-px -top-1 h-0.5 rounded-full"
+                  />
+                )}
                 <span
                   aria-hidden
-                  className="bg-foreground/45 absolute inset-x-px -top-1 h-0.5 rounded-full"
-                />
-              )}
-              <span
-                aria-hidden
-                className="flex h-7 items-end lg:h-10"
-                title={`${periodLabel(b.period, t)}: ${spoken(b, band.lat, t)}`}
-              >
+                  className="flex h-7 items-end lg:h-10"
+                  title={`${periodLabel(b.period, t)}: ${spoken(b, band.lat, t)}`}
+                >
+                  <span
+                    className="w-full rounded-t-xs"
+                    style={{
+                      background:
+                        b.tmax === null
+                          ? "var(--muted)"
+                          : `color-mix(in oklab, var(--temp-warm) ${ramp(b.tmax, lo, hi) * 100}%, var(--temp-cold))`,
+                      height:
+                        b.tmax === null
+                          ? "2%"
+                          : `${MIN_BAR_PCT + (100 - MIN_BAR_PCT) * ramp(b.tmax, lo, hi)}%`,
+                    }}
+                  />
+                </span>
                 <span
-                  className="w-full rounded-t-xs"
-                  style={{
-                    background:
-                      b.tmax === null
-                        ? "var(--muted)"
-                        : `color-mix(in oklab, var(--temp-warm) ${ramp(b.tmax, lo, hi) * 100}%, var(--temp-cold))`,
-                    height:
-                      b.tmax === null
-                        ? "2%"
-                        : `${MIN_BAR_PCT + (100 - MIN_BAR_PCT) * ramp(b.tmax, lo, hi)}%`,
-                  }}
+                  aria-hidden
+                  className={cn(
+                    "h-1.5 rounded-xs lg:h-2",
+                    b.grade ? RIBBON[b.grade] : "bg-muted",
+                  )}
                 />
+                <span aria-hidden className="h-2.5 lg:h-3">
+                  <span
+                    className="bg-chart-4 block w-full rounded-b-xs"
+                    style={{ height: `${b.snowPct ?? 0}%` }}
+                  />
+                </span>
               </span>
-              <span
-                aria-hidden
-                className={cn(
-                  "h-1.5 rounded-xs lg:h-2",
-                  b.grade ? RIBBON[b.grade] : "bg-muted",
-                )}
-              />
-              <span aria-hidden className="h-2.5 lg:h-3">
-                <span
-                  className="bg-chart-4 block w-full rounded-b-xs"
-                  style={{ height: `${b.snowPct ?? 0}%` }}
-                />
-              </span>
-            </span>
-          ))}
-          <SliderTrack className="pointer-events-none absolute inset-0">
+            ))}
+          </div>
+          <SliderTrack className="pointer-events-none col-start-1 row-start-1">
             {/* The thumb frames its own column without reaching into its
                 neighbours, so the chosen half-month is readable without hue. */}
             <SliderThumb
               aria-label={t.band.period}
               style={{ width: `${COLUMN_PCT}%` }}
-              className="ring-foreground has-focus-visible:outline-ring/50 -inset-y-1 rounded-md ring-2 ring-inset has-focus-visible:outline-2 has-focus-visible:outline-offset-1"
+              className="ring-foreground has-focus-visible:outline-ring/50 h-[calc(100%+--spacing(2))] rounded-md ring-2 ring-inset has-focus-visible:outline-2 has-focus-visible:outline-offset-1"
             />
           </SliderTrack>
         </SliderControl>
