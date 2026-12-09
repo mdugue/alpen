@@ -1,6 +1,5 @@
-"use client"
+"use client";
 
-import * as React from "react"
 import {
   DialogBackdrop,
   DialogClose as DialogClosePrimitive,
@@ -9,41 +8,42 @@ import {
   Dialog as DialogPrimitive,
   DialogTitle as DialogTitlePrimitive,
   DialogTrigger as DialogTriggerPrimitive,
-} from "@ui-sdk/react/dialog"
-import { cn } from "cn"
+} from "@ui-sdk/react/dialog";
+import { cn } from "cn";
+import { XIcon } from "lucide-react";
+import * as React from "react";
 
-import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Button } from "@/components/ui/button";
 
 type Styled<T extends React.ElementType> = Omit<
   React.ComponentProps<T>,
   "className"
-> & { className?: string }
+> & { className?: string };
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive>) {
-  return <DialogPrimitive {...props} />
+  return <DialogPrimitive {...props} />;
 }
 
 function DialogTrigger(
-  props: React.ComponentProps<typeof DialogTriggerPrimitive>
+  props: React.ComponentProps<typeof DialogTriggerPrimitive>,
 ) {
-  return <DialogTriggerPrimitive {...props} />
+  return <DialogTriggerPrimitive {...props} />;
 }
 
 function DialogClose(props: React.ComponentProps<typeof DialogClosePrimitive>) {
-  return <DialogClosePrimitive {...props} />
+  return <DialogClosePrimitive {...props} />;
 }
 
 function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
   return (
     <DialogBackdrop
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/80 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
+        "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 m-0 h-dvh w-screen max-w-none border-0 bg-black/80 p-0 duration-100 supports-backdrop-filter:backdrop-blur-xs",
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DialogContent({
@@ -52,16 +52,16 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }: Omit<Styled<typeof DialogContentPrimitive>, "children"> & {
-  children?: React.ReactNode
-  showCloseButton?: boolean
+  children?: React.ReactNode;
+  showCloseButton?: boolean;
 }) {
   return (
     <>
       <DialogOverlay />
       <DialogContentPrimitive
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 m-0 grid max-h-none w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-xs/relaxed text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
+          "bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 m-0 grid max-h-none w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 text-xs/relaxed ring-1 duration-100 outline-none sm:max-w-sm",
+          className,
         )}
         {...props}
       >
@@ -82,7 +82,7 @@ function DialogContent({
         )}
       </DialogContentPrimitive>
     </>
-  )
+  );
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -92,7 +92,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-col gap-1", className)}
       {...props}
     />
-  )
+  );
 }
 
 function DialogFooter({
@@ -101,14 +101,14 @@ function DialogFooter({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
+  showCloseButton?: boolean;
 }) {
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
         "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className
+        className,
       )}
       {...props}
     >
@@ -119,16 +119,19 @@ function DialogFooter({
         </DialogClosePrimitive>
       )}
     </div>
-  )
+  );
 }
 
-function DialogTitle({ className, ...props }: Styled<typeof DialogTitlePrimitive>) {
+function DialogTitle({
+  className,
+  ...props
+}: Styled<typeof DialogTitlePrimitive>) {
   return (
     <DialogTitlePrimitive
       className={cn("font-heading text-sm font-medium", className)}
       {...props}
     />
-  )
+  );
 }
 
 function DialogDescription({
@@ -138,12 +141,12 @@ function DialogDescription({
   return (
     <DialogDescriptionPrimitive
       className={cn(
-        "text-xs/relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className
+        "text-muted-foreground *:[a]:hover:text-foreground text-xs/relaxed *:[a]:underline *:[a]:underline-offset-3",
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -156,4 +159,4 @@ export {
   DialogOverlay,
   DialogTitle,
   DialogTrigger,
-}
+};

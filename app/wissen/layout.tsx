@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { BRAND, SITE_NAME, siteUrl } from "@/lib/brand";
 
 import { fontVariables } from "../fonts";

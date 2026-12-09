@@ -61,8 +61,8 @@ const BAR = '[role="group"][aria-label="Filter"]';
 const removeToken = (label: string) =>
   `${BAR} button[aria-label="Filter „${label}“ entfernen"]`;
 const BACK_TO_LIST = '[aria-label="Zurück zur Liste"]';
-/** A drawer with another one open on top of it – Base UI's own stack state. */
-const STACKED = "[data-slot=drawer-popup][data-nested-drawer-open]";
+/** A drawer with another one open on top of it – the drawer's own stack state. */
+const STACKED = "[data-slot=drawer-content][data-nested-open]";
 
 test("1 · loads on the classics, every pass one press away, and a map canvas", () =>
   withPage(app, "loads", {}, async (page) => {

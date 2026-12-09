@@ -63,8 +63,8 @@ export interface ShellViewport {
 /** Whichever drawer is in front of the map, and how far up it is. */
 export interface ShellSheet {
   /**
-   * Its snap point: Base UI reads one above 1 as pixels and one below it as a
-   * fraction of the viewport. `0` for no sheet at all.
+   * Its snap point: the drawer reads one above 1 as pixels and one up to 1 as
+   * a fraction of the viewport. `0` for no sheet at all.
    */
   snap: number;
   /**
@@ -106,7 +106,7 @@ export interface Shell {
  * What an open sheet covers of the map, in pixels – its snap point plus the
  * margin it keeps to the screen edge. `0` for no sheet at all.
  *
- * The camera padding is arithmetic and can read neither Base UI's two ways of
+ * The camera padding is arithmetic and can read neither the drawer's two ways of
  * spelling a snap point nor the custom property the margin comes from, so both
  * are converted here.
  */

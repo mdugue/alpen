@@ -5,8 +5,9 @@ import { createContext, use, useSyncExternalStore } from "react";
 import {
   Drawer,
   DrawerContent,
-  DrawerSwipeHandle,
+  DrawerHandle,
   DrawerTitle,
+  DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 
@@ -16,27 +17,26 @@ import { cn } from "@/lib/utils";
  * The camera padding is arithmetic and cannot read a custom property, and the
  * sheet in front of the map is the largest thing that padding is made of – so
  * the number has to exist in JavaScript. It is *measured* off a mounted popup
- * rather than written down twice: the token is the preset's own
- * `--drawer-inset` in `components/ui/drawer.tsx`, a generated file that
- * `bun run ui:init` rewrites, and a copy of it here would have gone quietly
- * stale the first time the preset changed its spacing.
+ * rather than written down twice: the token is `--drawer-inset` in
+ * `components/ui/drawer.tsx`, and a copy of it here would go quietly stale the
+ * first time the card's spacing changed.
  *
- * What is measured is the popup's own bottom margin, which is what
+ * What is measured is the sheet's own bottom margin, which is what
  * `--drawer-inset` is spent on and the one form of it the browser resolves to
  * pixels. It is read once, the first time a sheet is on screen, and the shell
  * is told through `useSheetInset`.
  *
  * The sheet used to be pinned flush to the three edges, which is the one shape
  * a drawer on a map should not have: full-bleed reads as a new page, and this
- * one is a card lying on a map that stays visible beside it. The preset's inset
- * (and with it the rounded corners on all four sides) says that much before
+ * one is a card lying on a map that stays visible beside it. The inset (and
+ * with it the rounded corners on all four sides) says that much before
  * anything in the sheet is read.
  */
 let sheetInset = 0;
 const watchers = new Set<() => void>();
 
 const measureInset = (el: HTMLElement | null) => {
-  const popup = el?.closest("[data-slot=drawer-popup]");
+  const popup = el?.closest("[data-slot=drawer-content]");
   if (!popup || sheetInset) return;
   // A used value, so it is always "<n>px" – the one form of the token the
   // browser resolves for us.
@@ -68,12 +68,12 @@ export interface EnclosingSheet {
    * **The content does not scroll until the sheet is at its topmost snap
    * point.** That is the one rule that makes a sheet over a map draggable at
    * all, and it is what Apple Maps, Komoot and Strava all do. The drag and
-   * the scroll are the same gesture, so something has to arbitrate, and Base
-   * UI arbitrates the way the platform does: a touch that starts inside a
-   * scroll container may swipe the sheet *down* from the scroll top, but a
-   * drag *up* always goes to the scroller. On a detail sheet whose top half
-   * is a photo that means the sheet could only be enlarged by the 20 px
-   * grabber – every other pixel of it scrolled the text instead.
+   * the scroll are the same gesture, so something has to arbitrate. The
+   * drawer's `expandOnScroll` moves the sheet first on a drag up, but only
+   * from a scroll container it can see; one nested deeper, or a carousel
+   * that scrolls sideways, still takes the gesture. On a detail sheet whose
+   * top half is a photo that would leave the 20 px grabber as the only way
+   * up.
    *
    * Locking the scroll removes the ambiguity rather than dividing the screen
    * up into regions that behave differently: below the top snap point there
@@ -119,10 +119,17 @@ interface Props {
   handle: { expand: string; collapse: string };
   /** Rendered inside another sheet, which it stacks on; see `EnclosingSheet`. */
   over?: boolean;
+  /**
+   * The snap point of the sheet stacked on this one, while there is one. The
+   * sheet behind steps back to just above it – `--front-offset` is how far
+   * its top edge has to travel for that – so it peeks above the one in front
+   * whichever of the two is taller.
+   */
+  front?: number | null;
   open: boolean;
   /** A swipe down past the lowest snap point, or Escape: the sheet goes away. */
   onClose: () => void;
-  /** Lowest first, at least two; a tap on the handle toggles between the first two. */
+  /** Lowest first, at least two; a tap on the handle moves to the next one. */
   snapPoints: readonly [number, number, ...number[]];
   snap: number;
   onSnapChange: (snap: number) => void;
@@ -139,7 +146,7 @@ interface Props {
  * is mounted until it is asked for: the map is the page on a phone as much as
  * on a desktop, so nothing covers it at rest. A detail opened from the map has
  * bare map behind it and closes; one opened from a row is rendered *inside*
- * the list's drawer, so Base UI stacks the two – the list scales back and
+ * the list's drawer, so the drawer stacks the two – the list scales back and
  * peeks above the detail – and dismissing the front one uncovers a list that
  * never moved.
  */
@@ -147,6 +154,7 @@ export const MobileSheet = ({
   label,
   handle,
   over = false,
+  front = null,
   open,
   onClose,
   snapPoints,
@@ -162,61 +170,50 @@ export const MobileSheet = ({
     <Drawer
       open={open}
       modal={false}
-      disablePointerDismissal
+      closeOnOutsidePress={false}
+      // The pointer driver is the one that keeps the sheet a card with a
+      // margin under it; native scroll snapping would pin it to the edge.
+      driver="pointer"
       snapPoints={[...snapPoints]}
       snapPoint={snap}
       onSnapPointChange={(next) => {
-        // `null` is the drawer on its way out after a fast flick downwards;
-        // `onOpenChange` handles that one.
-        if (next !== null) onSnapChange(next as number);
+        if (typeof next === "number") onSnapChange(next);
       }}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
     >
+      {/*
+        A drawer stacks on the one its trigger stands in, and this one is
+        opened by the state rather than a trigger. A trigger nobody sees,
+        rendered inside the sheet behind, is how it learns where it stands.
+      */}
+      {over && <DrawerTrigger aria-hidden className="hidden" tabIndex={-1} />}
       <DrawerContent
+        finalFocus="none"
+        initialFocus="none"
         className={cn(
-          "data-[swipe-axis=y]:[--drawer-content-max-height:100dvh]",
-          // With snap points the popup is a full 100dvh tall and translated
-          // down by the offset of the current one. Padding the same amount off
-          // its bottom leaves a content box that ends at the fold, so every
-          // scroll container inside does too (the sum goes negative above the
-          // topmost snap point, hence the `max`). The inset comes off again:
-          // the popup is lifted by its own bottom margin, so that much of it
-          // is already below the fold.
-          "[padding-bottom:max(0px,calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)-var(--drawer-inset,0px)))]",
-          // …except while the finger is down. The swipe movement is written to
-          // the popup on every frame of a drag, so a padding that reads it
-          // re-lays-out the whole sheet – on a phone, a list of two hundred
-          // rows – once per frame (measured: 162 layouts per drag against 19
-          // without it), and it is a layout nobody sees: a content box that
-          // reaches past the fold is clipped by the viewport either way. Zero
-          // is the one value that is always safe while dragging, because the
-          // box is then the full height of the popup and can never end short
-          // of the fold, however far the sheet is pulled. The true padding is
-          // back when the sheet settles, and the box only ever shrinks by it,
-          // so nothing that is on screen moves – below the top snap point,
-          // where the content is locked at `scrollTop` 0. At the top it may be
-          // scrolled to its end, and a box that grows there clamps the scroll
-          // and drops the content by the padding (60 px, measured). So there
-          // the padding keeps its resting value instead: it reads nothing that
-          // changes per frame either, and from the top a drag only goes down.
-          snap === top
-            ? "data-swiping:[padding-bottom:max(0px,calc(var(--drawer-snap-point-offset,0px)-var(--drawer-inset,0px)))]"
-            : "data-swiping:pb-0",
+          // As tall as the topmost snap point allows: a snap point can never
+          // be larger than the sheet, so this is what makes 0.92 reachable.
+          "h-[calc(var(--sheet-top)*100dvh-var(--drawer-inset))]",
+          // Behind a sheet stacked on it: up or down to just above that one.
+          "[transform:translateY(calc(var(--drawer-stack,0)*var(--front-offset,0px)))] [transition:transform_450ms_cubic-bezier(0.22,1,0.36,1)]",
         )}
+        style={
+          {
+            "--sheet-top": top,
+            ...(front !== null && {
+              "--front-offset": `calc(${snap - front} * 100dvh - 1rem)`,
+            }),
+          } as React.CSSProperties
+        }
       >
         <DrawerTitle className="sr-only">{label}</DrawerTitle>
         {/* Tap target for everyone who does not swipe: collapsed ↔ expanded. */}
-        <button
-          type="button"
-          onClick={() => onSnapChange(isCollapsed ? top : collapsed)}
+        <DrawerHandle
           aria-label={isCollapsed ? handle.expand : handle.collapse}
-          className="w-full shrink-0"
-        >
-          <DrawerSwipeHandle className="h-5" />
-        </button>
-        {/* Inside the popup, which is what carries the inset the shell needs. */}
+        />
+        {/* Inside the sheet, which is what carries the inset the shell needs. */}
         <div
           ref={measureInset}
           className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom,0px)]"
