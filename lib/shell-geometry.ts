@@ -110,10 +110,7 @@ export interface Shell {
  * spelling a snap point nor the custom property the margin comes from, so both
  * are converted here.
  */
-export const sheetCover = (
-  sheet: ShellSheet,
-  viewportHeight: number,
-): number =>
+export const sheetCover = (sheet: ShellSheet, viewportHeight: number): number =>
   sheet.snap
     ? (sheet.snap <= 1 ? Math.round(sheet.snap * viewportHeight) : sheet.snap) +
       sheet.inset

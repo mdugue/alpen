@@ -24,10 +24,9 @@ export const Weather = async ({ places }: { places: WeatherPlace[] }) => {
   await connection();
   const answered = await Promise.all(
     places.map((place) =>
-      forecast(place.lat, place.lon, place.elevation).then(
-        (f) => ({ ...f, place }),
-        () => null,
-      ),
+      forecast(place.lat, place.lon, place.elevation)
+        .then((f) => ({ ...f, place }))
+        .catch(() => null),
     ),
   );
   const shown = answered.filter((a) => a !== null);

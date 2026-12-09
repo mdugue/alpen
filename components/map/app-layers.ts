@@ -71,7 +71,8 @@ const HIT_MARGIN = 6;
 /**
  * Normalises any CSS colour (oklch, lab, color-mix …) to an rgb/rgba string.
  * Browsers hand back computed custom properties in `lab()` notation, which
- * MapLibre cannot parse; painting one pixel and reading it back yields sRGB.
+ * MapLibre cannot parse (it reads `oklch()` and `oklab()` since 6.19, but
+ * not `lab()` or `color-mix()`); painting one pixel and reading it back yields sRGB.
  */
 const toRgb = (color: string, fallback: string): string => {
   const canvas = document.createElement("canvas");

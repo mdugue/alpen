@@ -32,15 +32,9 @@ export const tagLabel = (tag: TagName, w: Messages): string =>
  * The type as a word where a list or a popup shows one, and nothing for a
  * `pass`: "Pass" on nine entries out of ten says nothing the list does not.
  */
-export const typeWord = (
-  type: RoadTypeName,
-  w: Messages,
-): string | undefined =>
+export const typeWord = (type: RoadTypeName, w: Messages): string | undefined =>
   type === "pass" ? undefined : w.vocab.roadType[type].label;
 
 /** The one word beside the type word in the panel and the popup; nothing for asphalt. */
-export const surfaceWord = (
-  surface: SurfaceName,
-  w: Messages,
-): string | null =>
+export const surfaceWord = (surface: SurfaceName, w: Messages): string | null =>
   surface === "asphalt" ? null : w.vocab.surface[surface].label;

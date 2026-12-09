@@ -1,6 +1,12 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   carriesView,
@@ -169,6 +175,8 @@ export const useHashAdapter = (
 
   const { compare, filters, loaded, selection, view } = state;
   const pathSelection = selectionOf(pathname);
+  // The two selections by their keys: what the effects compare and follow,
+  // since a key changes exactly when the selection it is made of does.
   const pathKey = pathSelection && entityKey(pathSelection);
   const selectionKey = selection && entityKey(selection);
   // Not while a push is in flight: Next's router treats a `replaceState` from
@@ -177,10 +185,8 @@ export const useHashAdapter = (
   // by the very first camera frame of the selection's flight. The path
   // arriving is in the dependencies, so the hash is written once it has.
   useEffect(() => {
-    if (!loaded || !sameSelection(pathSelection, selection)) return;
+    if (!loaded || pathKey !== selectionKey) return;
     writeHash(filters, view, compare);
-    // Intentional: the two keys stand for the selections they are made of.
-    // oxlint-disable-next-line react/exhaustive-deps
   }, [loaded, filters, view, compare, pathKey, selectionKey]);
 
   // The path changed under the app – the back button, a link – so the
@@ -188,17 +194,21 @@ export const useHashAdapter = (
   // sight after `load`, and on a link from before the routes, the state is
   // ahead of the path and it is the effect below that brings the path up;
   // dispatching `back` for that mismatch would close what the link opened.
+  //
+  // The path is the trigger. The selection is compared, not followed –
+  // following it is the effect below – so it is read when the path changes.
+  const isSelected = useEffectEvent((target: Selection | null) =>
+    sameSelection(target, selection),
+  );
   useEffect(() => {
     if (!loaded) return;
     const was = seenPath.current;
     seenPath.current = pathname;
     if (was === null || was === pathname) return;
-    if (sameSelection(pathSelection, selection)) return;
-    if (pathSelection) dispatch({ selection: pathSelection, type: "select" });
+    const target = selectionOf(pathname);
+    if (isSelected(target)) return;
+    if (target) dispatch({ selection: target, type: "select" });
     else dispatch({ type: "back" });
-    // Intentional: the path is the trigger. The selection is compared, not
-    // followed – following it is the effect below.
-    // oxlint-disable-next-line react/exhaustive-deps
   }, [loaded, pathname, dispatch]);
 
   // The selection changed in the app – a row, a marker, the close control –
@@ -208,14 +218,16 @@ export const useHashAdapter = (
   // the push it just made is still on its way the path has not caught up
   // yet – without the guard that re-run pushed the same route again, and
   // again (the CI run of the review fixes hung on exactly that).
+  //
+  // The selection's key and the count are the trigger; the selection itself,
+  // the router and the language are read where the path is compared, in the
+  // same tick.
   const inFlight = useRef<string | null>(null);
-  useEffect(() => {
-    if (!loaded) return;
+  const followSelection = useEffectEvent((target: string, count: number) => {
     if (sameSelection(selectionOf(window.location.pathname), selection)) {
       inFlight.current = null;
       return;
     }
-    const target = selectionKey ?? "/";
     if (inFlight.current === target) return;
     inFlight.current = target;
     if (selection && legacy.current) {
@@ -232,19 +244,19 @@ export const useHashAdapter = (
       router.push(hrefFor(selection, lang) + window.location.hash, {
         scroll: false,
       });
-    } else if (pushed > 0) {
+    } else if (count > 0) {
       // Every entry this adapter pushed, in one step: `back()` after two
       // selections would land on the first one and reopen it.
       setPushed(0);
-      window.history.go(-pushed);
+      window.history.go(-count);
     } else {
       // oxlint-disable-next-line react-doctor/nextjs-no-client-side-redirect
       router.push(homeHref(lang) + window.location.hash, { scroll: false });
     }
-    // Intentional: the selection is the trigger; the path is read where it
-    // is compared, in the same tick.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [loaded, selectionKey, router, pushed, setPushed, lang]);
+  });
+  useEffect(() => {
+    if (loaded) followSelection(selectionKey ?? "/", pushed);
+  }, [loaded, selectionKey, pushed]);
 
   return intent;
 };

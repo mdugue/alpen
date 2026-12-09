@@ -13,7 +13,7 @@ import type { StyleSpecification } from "maplibre-gl";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { LngLat, Map as MLMap, Popup, setWorkerUrl } from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useT } from "@/components/i18n";
 import {
@@ -708,7 +708,7 @@ export const PassMap = ({
       map.current = null;
     };
     // Intentional: build only once. What it draws arrives as the scene below.
-    // oxlint-disable-next-line react/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps, react/exhaustive-effect-dependencies
   }, [intent, send]);
 
   // --- What the map is in --------------------------------------------------
@@ -755,10 +755,12 @@ export const PassMap = ({
     if (ready) send({ bounds: scene.opening, type: "ready" });
   }, [ready, scene.opening, send]);
 
-  useEffect(() => {
-    if (!ready) return;
+  // The selection is the trigger; the boxes are only looked up in it, and a
+  // filtered list must not re-fly the camera – so they are read when the key
+  // changes rather than followed.
+  const announceSelection = useEffectEvent((key: string | null) => {
     send({
-      key: selKey,
+      key,
       target: selection
         ? flightFor(selection, {
             destinationBounds,
@@ -770,9 +772,9 @@ export const PassMap = ({
         : null,
       type: "selection",
     });
-    // Intentional: the selection is the trigger; the boxes are only looked up
-    // in it, and a filtered list must not re-fly the camera.
-    // oxlint-disable-next-line react/exhaustive-deps
+  });
+  useEffect(() => {
+    if (ready) announceSelection(selKey);
   }, [selKey, ready]);
 
   // The inset itself, not its four numbers spelled out: `shellGeometry`
