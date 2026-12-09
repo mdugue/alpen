@@ -178,10 +178,13 @@ export interface PassModel extends Reaching {
      */
     shape: string | null;
     /**
-     * The two scales the data can check, beside the editorial ones (plan
-     * 37): "abgeleitet 4 · Fiets-Index 9,8" from the profiles, "abgeleitet 3
-     * · Straßenklasse laut OSM" from the road classes. Null before the
-     * detail file has arrived and where there is nothing to measure.
+     * What the data says beside two editorial scales (plan 37):
+     * "abgeleitet 4 · Fiets-Index 9,8" from the profiles, and for the
+     * traffic only what OSM reads – "laut OSM meist Landstraße" – because a
+     * level derived from the road class agrees too rarely with the
+     * editorial one to stand on the scale (`bun run analyze:scales`). Null
+     * before the detail file has arrived and where there is nothing to
+     * measure.
      */
     measured: { difficulty: string | null; traffic: string | null };
   };
@@ -316,8 +319,6 @@ const derivedText = (
   text,
 });
 
-/** The crossing sentence, with each side named by its label. */
-/** The line over the ascents for a road whose top is not a saddle (`sentences.shape`). */
 /** The measured scales of one road, as the rating block shows them (plan 37). */
 const measuredText = (
   pass: Pass,
@@ -334,10 +335,11 @@ const measuredText = (
         fiets: fmt(difficulty.fiets, 1, w.lang),
         level: difficulty.level,
       }),
-    traffic: traffic && fill(say.traffic, { level: traffic.level }),
+    traffic: traffic && fill(say.traffic, { road: say.road[traffic.main] }),
   };
 };
 
+/** The line over the ascents for a road whose top is not a saddle (`sentences.shape`). */
 const shapeText = (pass: Pass, w: Messages): string | null => {
   if (pass.type === "climb") return w.panel.ascents.climb;
   if (pass.type !== "spur") return null;
@@ -346,6 +348,7 @@ const shapeText = (pass: Pass, w: Messages): string | null => {
     : w.panel.ascents.branch;
 };
 
+/** The crossing sentence, with each side named by its label. */
 const crossingText = (
   pass: Pass,
   portrait: PassPortrait | null,

@@ -31,7 +31,7 @@ Bekanntheit ist die Geschichte der großen Rundfahrten und Klassiker.
 ### Daneben: was die Daten sagen
 
 Schwierigkeit und Verkehr lassen sich nachmessen, und das Panel zeigt neben
-der Einschätzung, was dabei herauskommt – immer mit „abgeleitet“:
+der Einschätzung, was die Daten sagen:
 
 - **Schwierigkeit** aus dem Fiets-Index der schwersten Seite: Höhenmeter zum
   Quadrat durch zehnmal die Strecke, plus ein Zuschlag für Gipfel über
@@ -39,10 +39,13 @@ der Einschätzung, was dabei herauskommt – immer mit „abgeleitet“:
   von zehn Straßen ergibt es dieselbe Stufe wie die Einschätzung, bei fast
   allen übrigen eine daneben. Kurze, sehr steile Mauern wie die Mur de Huy
   unterschätzt es, lange, hohe, sanfte Straßen wie den Bernina überschätzt es.
-- **Verkehr** aus der Straßenklasse, die OpenStreetMap der Straße gibt
-  (Fernstraße 5, Hauptstraße 4, Landstraße 3, Nebenstraße 2, alles darunter
-  1), gemittelt über dreißig Punkte jeder Auffahrt. Die Klasse sagt, wofür
-  eine Straße gebaut ist, nicht wie voll sie an einem Julisonntag ist.
+  Diese Stufe trägt den Zusatz „abgeleitet“.
+- **Verkehr:** welche Art Straße OpenStreetMap darin sieht, etwa „laut OSM
+  meist Landstraße“. Eine Stufe rechnet die App daraus nicht: Die
+  Straßenklasse sagt, wofür eine Straße gebaut ist, nicht wie voll sie an
+  einem Julisonntag ist. Die Bonette ist eine französische Departementstraße
+  mit kaum Autos, die Großglockner-Hochalpenstraße eine Nebenstraße voller
+  Reisebusse. Die Zeile steht nur bei Straßen, die schon vermessen sind.
 
 Gefiltert wird weiter nach der Einschätzung.
 

@@ -32,13 +32,17 @@ the editorial value, labelled "abgeleitet" (plan 37, `lib/measured.ts`):
   editorial scale: 62 % equal, 98 % at most one level apart. The index
   cannot see a short wall (Mur de Huy: editorial 3, measured 1) and
   rewards long, high, gentle roads (Bernina: editorial 3, measured 5).
-- **Traffic** from the OSM road class under each side, sampled at 30 points
-  (`CLASS_TRAFFIC`: trunk and motorway 5, primary 4, secondary 3, tertiary
-  2, everything else 1), averaged and rounded. A class is what the road is
-  built for, not how busy it is on a given day.
+- **Traffic** shows what OSM reads, not a level: "laut OSM meist
+  Landstraße", the kind of road most of the sampled points (up to 30 per
+  side) lie on. A level from the classes (`CLASS_TRAFFIC`: trunk and
+  motorway 5, primary 4, secondary 3, tertiary 2, everything else 1,
+  averaged) equals the editorial one for only 39 % of the 64 classics: a
+  class is what a road is built for – the Bonette is a French D road, the
+  Großglockner a tertiary toll road full of coaches – not how busy it is.
+  Only roads `data:roadclass` has reached show the line.
 
-The editorial value is what the filters and the status read; the derived one
-only stands beside it. `bun run analyze:scales` lists where the two are two
+The editorial value is what the filters and the status read; the measured
+one only stands beside it. `bun run analyze:scales` lists where the two are two
 or more levels apart.
 
 ## Town labels

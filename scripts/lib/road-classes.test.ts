@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { classAt, classCounts, samplePoints } from "./road-classes";
+import { classAt, classCounts, routeStamp, samplePoints } from "./road-classes";
 import type { ClassedWay } from "./road-classes";
 
 // Two parallel ways running north, about 40 m apart at 46° N.
@@ -69,5 +69,26 @@ describe("classCounts", () => {
         ways,
       ),
     ).toEqual({ secondary: 2, track: 1 });
+  });
+});
+
+describe("routeStamp", () => {
+  test("changes with the route and only with it", () => {
+    const a = [
+      [46, 10],
+      [46.1, 10],
+    ] as [number, number][];
+    expect(routeStamp(a)).toBe(
+      routeStamp([
+        [46, 10],
+        [46.1, 10],
+      ]),
+    );
+    expect(routeStamp(a)).not.toBe(
+      routeStamp([
+        [46, 10],
+        [46.1, 10.01],
+      ]),
+    );
   });
 });

@@ -677,8 +677,19 @@ export const DriveTimes = z.record(Slug, DriveRow);
  * "tertiary": 4). The measured half of the traffic scale (`lib/measured.ts`).
  */
 export const RoadClasses = z.record(z.string(), z.number().int().min(0));
+/**
+ * One ascent's classes, and the route they were sampled from: `route` is a
+ * stamp of the stored geometry (`routeStamp`, scripts/lib/road-classes.ts),
+ * so a re-routed ascent is measured again by the next `data:roadclass`
+ * instead of keeping the classes of a road it no longer runs on – the same
+ * rule as `meta.inputs` for the routes.
+ */
+export const RoadClassesEntry = z.object({
+  classes: RoadClasses,
+  route: z.string(),
+});
 /** Key: `${passSlug}:${index}`, like the profiles. */
-export const RoadClassesFile = z.record(z.string(), RoadClasses);
+export const RoadClassesFile = z.record(z.string(), RoadClassesEntry);
 // ── Output of scripts/build-photos.ts ────────────────────────────────────────
 
 /**

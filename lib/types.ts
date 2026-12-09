@@ -66,6 +66,7 @@ export type Origin = z.infer<typeof S.Origin>;
 export type DriveRow = z.infer<typeof S.DriveRow>;
 export type DriveTimes = z.infer<typeof S.DriveTimes>;
 export type RoadClasses = z.infer<typeof S.RoadClasses>;
+export type RoadClassesEntry = z.infer<typeof S.RoadClassesEntry>;
 /** Wikimedia Commons photos per entity, see `lib/photos.ts`. */
 export type Photo = z.infer<typeof S.Photo>;
 export type Photos = z.infer<typeof S.Photos>;

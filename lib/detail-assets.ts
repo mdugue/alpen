@@ -159,7 +159,7 @@ export const detailAssets = (
   profiles: Record<string, ProfileWithCoords>,
   photos: Photos,
   portraits: Portraits,
-  roadClasses: Partial<Record<string, RoadClasses>> = {},
+  roadClasses: Partial<Record<string, { classes: RoadClasses }>> = {},
 ): { files: DetailFile[]; assets: DetailAssets } => {
   const files: DetailFile[] = [];
   const assets: DetailAssets = {};
@@ -185,8 +185,9 @@ export const detailAssets = (
     const portrait = portraits[pass.slug];
     const classes: Record<string, RoadClasses> = {};
     for (const [i] of pass.ascents.entries()) {
-      const c = roadClasses[ascentKey(pass.slug, i)];
-      if (c) classes[ascentKey(pass.slug, i)] = c;
+      const key = ascentKey(pass.slug, i);
+      const entry = roadClasses[key];
+      if (entry) classes[key] = entry.classes;
     }
     add("pass", pass.slug, {
       photos: photos[entityKey("pass", pass.slug)] ?? [],

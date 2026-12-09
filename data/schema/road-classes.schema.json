@@ -7,13 +7,26 @@
   },
   "additionalProperties": {
     "type": "object",
-    "propertyNames": {
-      "type": "string"
+    "properties": {
+      "classes": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "route": {
+        "type": "string"
+      }
     },
-    "additionalProperties": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 9007199254740991
-    }
+    "required": [
+      "classes",
+      "route"
+    ],
+    "additionalProperties": false
   }
 }

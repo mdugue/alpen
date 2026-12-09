@@ -74,6 +74,7 @@ import type {
 } from "./lib/decide";
 import { ORS_KEY } from "./lib/hosts";
 import { misquotedIn } from "./lib/quoted";
+import { routeStamp } from "./lib/road-classes";
 import {
   checkRoadAscent,
   checkTour,
@@ -896,6 +897,13 @@ if (roadClasses && routes) {
   if (orphans.length)
     errors.push(
       `road-classes.json: ${orphans.length} Auffahrten ohne Route (${orphans.slice(0, 3).join(", ")} …) – bun run data:roadclass --refresh`,
+    );
+  const stale = Object.entries(roadClasses).filter(
+    ([k, e]) => routes[k] && e.route !== routeStamp(routes[k]),
+  ).length;
+  if (stale)
+    warnings.push(
+      `road-classes.json: ${stale} Auffahrten seit der Messung neu geroutet (bun run data:roadclass)`,
     );
 }
 if (translationGaps.length)

@@ -61,13 +61,23 @@ describe("measuredTraffic", () => {
     });
     // (6·3 + 2·4 + 2·2) / 10 = 3.
     expect(m?.level).toBe(3);
-    expect(m?.shares).toEqual({ primary: 0.2, secondary: 0.6, tertiary: 0.2 });
+    expect(m?.main).toBe("secondary");
+    expect(m?.shares).toEqual({
+      minor: 0,
+      primary: 0.2,
+      secondary: 0.6,
+      tertiary: 0.2,
+      trunk: 0,
+    });
   });
 
-  test("a link counts as its road, an unknown class as the quietest", () => {
+  test("a motorway reads as a trunk road, an unknown class as the quietest", () => {
     expect(
-      measuredTraffic(twoSides, { "zwei:0": { trunk_link: 4 } })?.level,
-    ).toBe(5);
+      measuredTraffic(twoSides, { "zwei:0": { motorway: 4 } }),
+    ).toMatchObject({
+      level: 5,
+      main: "trunk",
+    });
     expect(
       measuredTraffic(twoSides, { "zwei:0": { pedestrian: 4 } })?.level,
     ).toBe(1);

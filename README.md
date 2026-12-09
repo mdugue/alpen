@@ -46,6 +46,7 @@ and the climate series are missing.
 | `bun run data:openings`              | Opening/closing days of the Swiss passes → `data/generated/openings.json`                                    |
 | `bun run data:drive`                 | Drive times by car from 40 cities → `data/generated/drive-times.json` (needs `ORS_KEY`)                      |
 | `bun run data:roadclass`             | OSM road class under every ascent → `data/generated/road-classes.json` (Overpass, falls back to the OSM API) |
+| `bun run analyze:scales`             | Editorial difficulty and traffic against the measured ones: agreement and outliers                           |
 | `bun run analyze:openings`           | The curated season windows against those opening days (offline)                                              |
 | `bun run data:schema`                | Re-emit `data/schema/*.schema.json` from `lib/schema.ts`                                                     |
 | `bun run data:backfill`              | Drain the whole precomputation backlog in hourly batches                                                     |

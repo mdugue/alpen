@@ -1,3 +1,4 @@
+import { ascentKey } from "@/lib/route-key";
 import type { ElevationProfile, Pass, RoadClasses } from "@/lib/types";
 
 /**
@@ -45,7 +46,7 @@ export const measuredDifficulty = (
 ): { level: number; fiets: number } | null => {
   let fiets = -1;
   for (const [i] of pass.ascents.entries()) {
-    const p = profiles[`${pass.slug}:${i}`];
+    const p = profiles[ascentKey(pass.slug, i)];
     if (p) fiets = Math.max(fiets, fietsIndex(p));
   }
   return fiets < 0
@@ -76,22 +77,42 @@ export const CLASS_TRAFFIC: Record<string, number> = {
 };
 
 /** Classes OSM has that the scale does not name count as the quietest. */
-const trafficOf = (cls: string): number =>
-  CLASS_TRAFFIC[cls.replace(/_link$/u, "")] ?? 1;
+const trafficOf = (cls: string): number => CLASS_TRAFFIC[cls] ?? 1;
+
+/**
+ * The words the panel names a road class with, coarsest first: what the
+ * derived level is made of, so the raw value stays visible beside it
+ * (principle 3). Everything below a tertiary road is one word.
+ */
+export type RoadWord = "trunk" | "primary" | "secondary" | "tertiary" | "minor";
+
+const wordOf = (cls: string): RoadWord =>
+  cls === "motorway" || cls === "trunk"
+    ? "trunk"
+    : cls === "primary" || cls === "secondary" || cls === "tertiary"
+      ? cls
+      : "minor";
 
 /**
  * A road's measured traffic: the mean over its sampled points of what the
- * road under each is classed as, every side together, rounded to the scale.
- * `null` without a sample.
+ * road under each is classed as, every side together, rounded to the scale,
+ * with the share of each kind of road and the one it mostly runs on. `null`
+ * without a sample.
  */
 export const measuredTraffic = (
   pass: Pass,
   classes: Partial<Record<string, RoadClasses>>,
-): { level: number; shares: Record<string, number> } | null => {
+): {
+  level: number;
+  main: RoadWord;
+  shares: Record<RoadWord, number>;
+} | null => {
   const counts: Record<string, number> = {};
   let n = 0;
   for (const [i] of pass.ascents.entries())
-    for (const [cls, k] of Object.entries(classes[`${pass.slug}:${i}`] ?? {})) {
+    for (const [cls, k] of Object.entries(
+      classes[ascentKey(pass.slug, i)] ?? {},
+    )) {
       counts[cls] = (counts[cls] ?? 0) + k;
       n += k;
     }
@@ -99,13 +120,20 @@ export const measuredTraffic = (
   const mean =
     Object.entries(counts).reduce((s, [cls, k]) => s + trafficOf(cls) * k, 0) /
     n;
-  return {
-    level: Math.min(5, Math.max(1, Math.round(mean))),
-    shares: Object.fromEntries(
-      Object.entries(counts).map(([cls, k]) => [
-        cls,
-        Math.round((k / n) * 100) / 100,
-      ]),
-    ),
+  const words: Record<RoadWord, number> = {
+    minor: 0,
+    primary: 0,
+    secondary: 0,
+    tertiary: 0,
+    trunk: 0,
   };
+  for (const [cls, k] of Object.entries(counts)) words[wordOf(cls)] += k;
+  const kinds = Object.keys(words) as RoadWord[];
+  let main: RoadWord = "minor";
+  for (const r of kinds) if (words[r] > words[main]) main = r;
+  const shares = Object.fromEntries(
+    kinds.map((r) => [r, Math.round((words[r] / n) * 100) / 100]),
+  ) as Record<RoadWord, number>;
+  // Every class maps into 1–5, so the rounded mean does too.
+  return { level: Math.round(mean), main, shares };
 };

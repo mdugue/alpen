@@ -28,7 +28,12 @@ import type { Pass } from "../lib/types";
 
 const passes = S.Passes.parse(passesJson);
 const profiles = S.Profiles.parse(profilesJson);
-const classes = S.RoadClassesFile.parse(classesJson);
+const classes = Object.fromEntries(
+  Object.entries(S.RoadClassesFile.parse(classesJson)).map(([k, e]) => [
+    k,
+    e.classes,
+  ]),
+);
 const all = process.argv.includes("--all");
 
 const report = (
@@ -93,6 +98,7 @@ report(
             editorial: pass.traffic,
             level: m.level,
             note: Object.entries(m.shares)
+              .filter(([, x]) => x > 0)
               .toSorted((a, b) => b[1] - a[1])
               .map(([c, s]) => `${c} ${Math.round(s * 100)} %`)
               .join(", "),

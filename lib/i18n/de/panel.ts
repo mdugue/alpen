@@ -203,11 +203,19 @@ export const panel = {
     beauty: "Schönheit",
     difficulty: "Schwierigkeit",
     fame: "Bekanntheit",
-    info: "Redaktionelle Einschätzung auf einer Skala von 1 bis 5, keine gemessenen Werte. Daneben steht, wo es Daten gibt, was sich aus ihnen ableiten lässt: die Schwierigkeit aus dem Höhenprofil der schwersten Seite (Fiets-Index), der Verkehr aus der Straßenklasse in OpenStreetMap. Beides kann aus gutem Grund von der Einschätzung abweichen.",
+    info: "Redaktionelle Einschätzung auf einer Skala von 1 bis 5, keine gemessenen Werte. Daneben steht, wo es Daten gibt, was sie sagen: bei der Schwierigkeit eine aus dem Höhenprofil der schwersten Seite abgeleitete Stufe (Fiets-Index), beim Verkehr, welche Art Straße OpenStreetMap darin sieht. Beides kann aus gutem Grund von der Einschätzung abweichen.",
     /** The derived value beside an editorial one (plan 37). */
     measured: {
       difficulty: "abgeleitet {level} · Fiets-Index {fiets}",
-      traffic: "abgeleitet {level} · Straßenklasse laut OSM",
+      /** The kind of road it mostly runs on, by `RoadWord` (lib/measured.ts). */
+      road: {
+        minor: "kleine Straße",
+        primary: "Hauptstraße",
+        secondary: "Landstraße",
+        tertiary: "Nebenstraße",
+        trunk: "Fernstraße",
+      },
+      traffic: "laut OSM meist {road}",
     },
     title: "Bewertung",
     traffic: "Verkehr",

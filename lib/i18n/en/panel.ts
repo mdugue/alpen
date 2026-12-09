@@ -166,11 +166,19 @@ export const panel = {
     beauty: "Beauty",
     difficulty: "Difficulty",
     fame: "Fame",
-    info: "Editorial judgement on a scale of 1 to 5, not measured values. Where there is data, what it suggests stands beside it: the difficulty from the profile of the hardest side (Fiets index), the traffic from the road class in OpenStreetMap. Either may differ from the judgement for good reason.",
+    info: "Editorial judgement on a scale of 1 to 5, not measured values. Where there is data, what it says stands beside it: for the difficulty a level derived from the profile of the hardest side (Fiets index), for the traffic the kind of road OpenStreetMap takes it for. Either may differ from the judgement for good reason.",
     /** The derived value beside an editorial one (plan 37). */
     measured: {
       difficulty: "derived {level} · Fiets index {fiets}",
-      traffic: "derived {level} · OSM road class",
+      /** The kind of road it mostly runs on, by `RoadWord` (lib/measured.ts). */
+      road: {
+        minor: "lane",
+        primary: "main road",
+        secondary: "secondary road",
+        tertiary: "minor road",
+        trunk: "trunk road",
+      },
+      traffic: "mostly a {road} in OSM",
     },
     title: "Rating",
     traffic: "Traffic",
