@@ -39,6 +39,14 @@ import type { Lang } from "./lang";
  * Haustür → on the doorstep · Tagesrunde → day loop · Ausflug → day trip.
  */
 export const de = {
+  /**
+   * What an agent in the browser reads on a control it may not press for the
+   * person (`data-agent-confirm`, components/agent-bridge.ts).
+   */
+  agent: {
+    leaves: "Öffnet eine Seite außerhalb dieser App in einem neuen Tab",
+    locate: "Fragt den Browser nach dem Standort dieser Person",
+  },
   /** The way back from a page that is not the map: the legal pages. */
   backToMap: "Zurück zur Karte",
   /** The season band: the summary line, the legend, the slider and the way into the list drawer. */
@@ -79,6 +87,8 @@ export const de = {
     ],
   },
   /** The bookmark toggle, named after what it keeps – in a row and on the panel. */
+  /** The close control of a dialog, for screen readers. */
+  dialog: { close: "Schließen" },
   favorite: {
     save: "{name} merken",
     unsave: "{name} nicht mehr merken",

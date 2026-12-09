@@ -328,6 +328,7 @@ export const Sidebar = (p: SidebarProps) => {
               variant="outline"
               size="sm"
               className="ml-auto"
+              data-agent-confirm={t.agent.leaves}
               render={
                 <a
                   href={SUPPORT_URL}

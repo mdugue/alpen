@@ -990,6 +990,7 @@ export const PassMap = ({
                   variant="outline"
                   className={cn(TOOL, MAP_TOOL)}
                   onClick={locateMe}
+                  data-agent-confirm={t.agent.locate}
                   aria-label={locating.failed ?? t.map.locate}
                   aria-busy={located.status === "locating"}
                 />

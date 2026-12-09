@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import type { Map as MLMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
@@ -214,8 +215,7 @@ export const FanOverlay = ({
                 : { left: e.label.x, top: e.label.y }
             }
           >
-            <button
-              type="button"
+            <Button
               className={cn(
                 "bg-card/95 border-border/70 pointer-events-auto flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs whitespace-nowrap shadow-sm",
                 "hover:border-foreground/40 focus-visible:ring-ring outline-none focus-visible:ring-2",
@@ -238,7 +238,7 @@ export const FanOverlay = ({
                   {detailOf.get(fanKey(e))}
                 </span>
               )}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

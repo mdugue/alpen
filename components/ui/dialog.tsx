@@ -13,6 +13,7 @@ import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
+import { useT } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 
 type Styled<T extends React.ElementType> = Omit<
@@ -55,6 +56,7 @@ function DialogContent({
   children?: React.ReactNode;
   showCloseButton?: boolean;
 }) {
+  const { t } = useT();
   return (
     <>
       <DialogOverlay />
@@ -77,7 +79,7 @@ function DialogContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t.dialog.close}</span>
           </DialogClosePrimitive>
         )}
       </DialogContentPrimitive>
@@ -103,6 +105,7 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
 }) {
+  const { t } = useT();
   return (
     <div
       data-slot="dialog-footer"
@@ -115,7 +118,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogClosePrimitive render={<Button variant="outline" />}>
-          Close
+          {t.dialog.close}
         </DialogClosePrimitive>
       )}
     </div>

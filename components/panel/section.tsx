@@ -111,7 +111,7 @@ export const Section = ({
           </Popover>
         )}
       </h3>
-      <CollapsibleContent hiddenUntilFound>{children}</CollapsibleContent>
+      <CollapsibleContent>{children}</CollapsibleContent>
     </Collapsible>
   );
 };

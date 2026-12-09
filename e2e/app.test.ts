@@ -769,6 +769,13 @@ test("11 · an agent reads the page and drives it through the bridge, not the pi
     expect(moved).toBe(true);
     await page.waitForAttribute(SLIDER, "aria-valuetext", /^Anfang Juni:/u);
 
+    // What only the person may do – here, asking for their position – the
+    // bridge refuses instead of pressing.
+    const located = await page.evaluate<boolean>(
+      `window.__alpenAgent.act({ steps: [{ ref: "Mein Standort", action: "press" }] }).then((r) => r.ok)`,
+    );
+    expect(located).toBe(false);
+
     // And a press on a row selects it, as a person's would.
     const pressed = await page.evaluate<boolean>(
       `(() => { const row = window.__alpenAgent.snapshot().find((c) => c.component === "button" && c.label?.startsWith("Col du Galibier")); return window.__alpenAgent.act({ steps: [{ ref: row.ref, action: "press" }] }).then((r) => r.ok); })()`,

@@ -161,8 +161,10 @@ bar is deliberately **relative** – its own coldest half-month to its own
 warmest – because it is for comparing half-months, not for reading a value off
 an axis; the chosen half-month's numbers are spelled out above it. They are
 means over summits of different heights, so nothing calls them "the Alps": the
-legend says "der gezeigten Pässe". Interaction is one `role="slider"`: click or
-drag a column, arrows and Home/End on the keyboard, no stepper buttons. The
+legend says "der gezeigten Pässe". Interaction is one UI SDK `Slider` over the
+24 columns (values 0–23, its thumb one column wide with `thumbAlignment="edge"`
+so it frames the column it stands on): click or drag a column, arrows, Page
+Up/Down by a month and Home/End on the keyboard, no stepper buttons. The
 "heute" tick sits on the rail and a reset button beside the label.
 
 Between the bars, on desktop, the two floating panels: the collapsible sidebar
@@ -646,16 +648,15 @@ the twenty rows on screen – and was read as "the row count is not the story".
 On the phone the row count _was_ the story, so that reading is not repeated
 here; the three rules stand on what each of them removes:
 
-- **The content box may not resize while the finger is down.** The sheet's
-  padding reads `--drawer-swipe-movement-y`, which is written on every frame of
-  a drag, so the box – and every scroll container in it – was re-laid-out sixty
-  times a second. While `data-swiping` is set the padding is zero, the one
-  value that can never end the box short of the fold however far the sheet is
-  pulled; what reaches past the fold is clipped anyway. Measured with the
-  restyle still in place: 162 layouts per drag dropped to 19, and the tours'
-  whole drag from 16.5 s to 9.8 s of task time. With the properties registered
-  the same drag lays out 22 times either way – the restyle was what turned a
-  padding into a relayout of everything under it.
+- **The content box may not resize while the finger is down.** Under Base UI
+  the sheet's padding read `--drawer-swipe-movement-y`, written on every frame
+  of a drag, so the box – and every scroll container in it – was re-laid-out
+  sixty times a second; zeroing it while `data-swiping` was set took 162
+  layouts per drag to 19, and the tours' whole drag from 16.5 s to 9.8 s of
+  task time. The UI SDK sheet has no such padding: its height is fixed by its
+  topmost snap point (`--sheet-top`) and the drag only moves it, so the box
+  never changes size during a gesture. Keep it that way – nothing in the sheet
+  may size itself from a value the drag writes.
 - **No backdrop filter during the gesture.** A blurred backdrop is produced
   again whenever what is in front of it moves, and a dragged sheet moves across
   all four glass surfaces. For the length of the drag they are the opaque

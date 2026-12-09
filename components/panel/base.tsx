@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
+
 import { useT } from "@/components/i18n";
 import { pointerProps } from "@/components/panel/actions";
 import type { PanelActions } from "@/components/panel/actions";
@@ -118,10 +120,7 @@ export const RoadRow = ({
   const { fmtUnit } = useT();
   return (
     <li>
-      <button
-        type="button"
-        {...rowButton({ kind: "pass", slug: pass.slug }, pointing)}
-      >
+      <Button {...rowButton({ kind: "pass", slug: pass.slug }, pointing)}>
         <StatusDot status={status} />
         <span className="min-w-0">
           <span className="block truncate text-xs font-medium">
@@ -141,7 +140,7 @@ export const RoadRow = ({
           )}
           <SeasonStrip cells={season} current={period} className="w-16" />
         </span>
-      </button>
+      </Button>
     </li>
   );
 };
@@ -155,10 +154,7 @@ const TownRow = ({ r, pointing }: { r: ReachedTown; pointing: Pointing }) => {
   const { t, fmt, fmtUnit } = useT();
   return (
     <li>
-      <button
-        type="button"
-        {...rowButton({ kind: "town", slug: r.town.slug }, pointing)}
-      >
+      <Button {...rowButton({ kind: "town", slug: r.town.slug }, pointing)}>
         <span className="bg-town size-2.5 shrink-0 rounded-full" aria-hidden />
         <span className="min-w-0">
           <span className="block truncate text-xs font-medium">
@@ -177,7 +173,7 @@ const TownRow = ({ r, pointing }: { r: ReachedTown; pointing: Pointing }) => {
         <span className="text-muted-foreground text-2xs tabular-nums">
           {fmtUnit(r.km, "km")}
         </span>
-      </button>
+      </Button>
     </li>
   );
 };
