@@ -20,6 +20,7 @@ export default defineConfig({
     ".agents/skills/next-dev-loop",
     ".agents/skills/next-partial-prefetching-adoption",
     ".agents/skills/shadcn",
+    ".agents/skills/ui-sdk",
     ".agents/skills/vercel-*",
     ".agents/skills/web-design-guidelines",
     // Local, git-ignored personal settings; never worth reformatting.

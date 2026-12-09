@@ -56,7 +56,6 @@ export const LanguageField = ({ hrefOf }: { hrefOf: (to: Lang) => string }) => {
               lang={l}
               aria-current="true"
               render={<span />}
-              nativeButton={false}
             >
               <Check data-icon="inline-start" />
               {LANG_NAME[l]}
@@ -77,7 +76,6 @@ export const LanguageField = ({ hrefOf }: { hrefOf: (to: Lang) => string }) => {
                   }}
                 />
               }
-              nativeButton={false}
             >
               {LANG_NAME[l]}
             </Button>

@@ -55,6 +55,12 @@
       "skillPath": ".agents/skills/test-audit/SKILL.md",
       "computedHash": "0a64f2942bc8b37832454adfcb5d81b179e396081c83c999207f7621ea3687b9"
     },
+    "ui-sdk": {
+      "source": "vercel-labs/ui",
+      "sourceType": "github",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "computedHash": "5538091cb01d665527d95b848318c7653bce8dcbda85875660f8fe1286ca4c27"
+    },
     "vercel-composition-patterns": {
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",

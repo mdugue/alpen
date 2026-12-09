@@ -88,10 +88,8 @@ export const SeasonStrip = ({
       {panel ? (
         <div role="group" aria-label={label} className="flex h-4 gap-px">
           {grades.map((grade, i) => (
-            <Popover key={PERIODS[i]}>
+            <Popover key={PERIODS[i]} delay={400} openOnHover>
               <PopoverTrigger
-                delay={400}
-                openOnHover
                 render={
                   <button
                     type="button"

@@ -88,10 +88,8 @@ export const Section = ({
           />
         </CollapsibleTrigger>
         {info && (
-          <Popover>
+          <Popover delay={400} openOnHover>
             <PopoverTrigger
-              delay={400}
-              openOnHover
               render={
                 <Button
                   aria-label={fill(t.panel.section.sourceHint, { title })}
@@ -113,7 +111,7 @@ export const Section = ({
           </Popover>
         )}
       </h3>
-      <CollapsibleContent>{children}</CollapsibleContent>
+      <CollapsibleContent hiddenUntilFound>{children}</CollapsibleContent>
     </Collapsible>
   );
 };

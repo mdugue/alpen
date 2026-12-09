@@ -13,7 +13,6 @@ import { SeasonBand } from "@/components/season-band";
 import { Shell } from "@/components/shell";
 import { Sidebar } from "@/components/sidebar/sidebar";
 import { Button } from "@/components/ui/button";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ALL_RANGES, initialState, NO_FILTERS, reduce } from "@/lib/app-state";
 import type {
   Action,
@@ -227,7 +226,7 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
   };
 
   return (
-    <TooltipProvider delay={400}>
+    <>
       <SelectionContext.Provider value={selection}>
         <Shell
           mobile={isMobile}
@@ -356,6 +355,6 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
         onOpenChange={setScalesOpen}
         ranges={ranges}
       />
-    </TooltipProvider>
+    </>
   );
 };

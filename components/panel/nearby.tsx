@@ -52,7 +52,6 @@ export const ExternalLinks = ({ links }: { links: [string, string][] }) => {
           variant="outline"
           size="sm"
           render={<a href={href} target="_blank" rel="noopener noreferrer" />}
-          nativeButton={false}
         >
           {label}
           <ExternalLink data-icon="inline-end" />
