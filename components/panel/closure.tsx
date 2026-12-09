@@ -13,10 +13,9 @@ import { alpenPaesseHref } from "@/lib/links";
  */
 export const Closure = async ({ slug }: { slug: string }) => {
   await connection();
-  const closure = await liveClosures().then(
-    (all) => all[slug] ?? null,
-    () => null,
-  );
+  const closure = await liveClosures()
+    .then((all) => all[slug] ?? null)
+    .catch(() => null);
   return closure ? (
     <ClosureLine closure={closure} href={alpenPaesseHref(slug)} />
   ) : null;
