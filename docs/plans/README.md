@@ -54,7 +54,7 @@ that goal; features that only add route-level precision rank last.
 | 32  | [The pipeline as plan → execute → apply](32-pipeline-planner.md)          | pipeline testable offline, one retry rule | L      | 00                   | done ([#62](https://github.com/mdugue/alpen/pull/62))                                               |
 | 33  | [Functional core, imperative shell](33-functional-core.md)                | the target the five add up to             | M      | 28–32                | done ([#62](https://github.com/mdugue/alpen/pull/62))                                               |
 | 34  | [Beyond the Alps](34-beyond-the-alps.md)                                  | "where" for weekends and winter           | M + XL | 25, 26, 14           | done – twenty ranges; stage-3 profiles and climate via `data:backfill`                              |
-| 35  | [The opening days of past years, and the state today](35-opening-days.md) | "when", honesty                           | M      | 04, 15, 02           | in progress                                                                                         |
+| 35  | [The opening days of past years, and the state today](35-opening-days.md) | "when", honesty                           | M      | 04, 15, 02           | in progress (#110)                                                                                  |
 | –   | UI/UX audit round (no plan document)                                      | "where", finding things, a11y             | M      | –                    | [in progress](https://github.com/mdugue/alpen/pull/47)                                              |
 
 Effort: S ≤ 1 day, M 2–3 days, L 4–6 days. 09, 10 and 11 can be interleaved

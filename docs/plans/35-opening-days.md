@@ -1,6 +1,6 @@
 # 35 · The opening days of past years, and the state today
 
-**Status:** in progress · **Effort:** M · **Depends on:** 04 (the window
+**Status:** in progress (#110) · **Effort:** M · **Depends on:** 04 (the window
 rung), 15 (the year computed once), 02 (the entity route's slot) ·
 **Unblocks:** roadmap §1 for the other countries
 
