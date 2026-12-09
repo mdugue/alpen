@@ -13,7 +13,6 @@ import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
-import { useT } from "@/components/i18n";
 import { Button } from "@/components/ui/button";
 
 type Styled<T extends React.ElementType> = Omit<
@@ -51,12 +50,17 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel,
   ...props
 }: Omit<Styled<typeof DialogContentPrimitive>, "children"> & {
   children?: React.ReactNode;
   showCloseButton?: boolean;
+  /**
+   * The close button's name for screen readers. A prop, not `useT()`: the
+   * knowledge base renders dialogs outside the explorer's words.
+   */
+  closeLabel: string;
 }) {
-  const { t } = useT();
   return (
     <>
       <DialogOverlay />
@@ -79,7 +83,7 @@ function DialogContent({
             }
           >
             <XIcon />
-            <span className="sr-only">{t.dialog.close}</span>
+            <span className="sr-only">{closeLabel}</span>
           </DialogClosePrimitive>
         )}
       </DialogContentPrimitive>
@@ -97,15 +101,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function DialogFooter({
-  className,
-  showCloseButton = false,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean;
-}) {
-  const { t } = useT();
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
@@ -114,14 +110,7 @@ function DialogFooter({
         className,
       )}
       {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogClosePrimitive render={<Button variant="outline" />}>
-          {t.dialog.close}
-        </DialogClosePrimitive>
-      )}
-    </div>
+    />
   );
 }
 

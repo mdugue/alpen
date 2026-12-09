@@ -124,7 +124,10 @@ export const ScalesDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-2xl">
+      <DialogContent
+        className="max-h-[85vh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-2xl"
+        closeLabel={t.dialog.close}
+      >
         <DialogHeader>
           <DialogTitle>{t.header.scales}</DialogTitle>
           <DialogDescription>{s.description}</DialogDescription>
