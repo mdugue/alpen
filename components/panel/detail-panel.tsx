@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import type { Selection } from "@/lib/app-state";
 import { SITE_NAME } from "@/lib/brand";
 import { detailModel } from "@/lib/detail-model";
+import type { DetailInput } from "@/lib/detail-model";
 import {
   heroShape,
   pastHead,
@@ -52,6 +53,7 @@ export const DetailPanel = ({
   favorite,
   actions,
   weather,
+  drive,
 }: {
   selection: Selection;
   /** Everything the page loaded, plus the index the explorer already holds. */
@@ -63,6 +65,8 @@ export const DetailPanel = ({
   actions: PanelActions;
   /** The pass or town page's streamed forecast, shown in the weather block (plan 02). */
   weather?: React.ReactNode;
+  /** The drive times from the visitor's origin, for the line under the head. */
+  drive?: DetailInput["drive"];
 }) => {
   const { t } = useT();
   const panel = useRef<HTMLElement>(null);
@@ -158,6 +162,7 @@ export const DetailPanel = ({
 
   const model = detailModel(selection, data, {
     detail: state,
+    drive,
     hovered,
     period,
     w: t,
@@ -246,6 +251,9 @@ export const DetailPanel = ({
             <p className="text-muted-foreground text-2xs">
               {t.panel.photos.notLoaded}
             </p>
+          )}
+          {model.drive && (
+            <p className="text-muted-foreground mb-3 text-xs">{model.drive}</p>
           )}
           {model.kind === "pass" && (
             <PassDetail actions={actions} model={model} weather={weather} />

@@ -62,6 +62,14 @@ const STORAGE = {
   favorites: slot<Favorites>("local", NO_FAVORITES),
   /** The tours kept off the map; stored as the hidden ones (`Shown`). */
   hiddenTours: slot<string[]>("local", []),
+  /**
+   * The last origin of the drive chip (`Filters.origin`), so the panel keeps
+   * saying how far a place is from home after the chip is lifted, and on the
+   * next visit. Written where a city chip is pressed (`CriterionEditor`),
+   * never from the state: an origin a shared link carries is the sender's
+   * home, not the visitor's – the reason `ownPeriod` exists for the period.
+   */
+  homeOrigin: slot<string>("local", ""),
   /** Which of the basemap's overlays are on. */
   overlays: slot<string[]>("local", ["hillshade"]),
   /**

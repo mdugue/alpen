@@ -27,6 +27,7 @@
  * what it fetched.
  */
 import { insideOf, isMember } from "../lib/destination";
+import { driveTargets } from "../lib/drive";
 import { haversine } from "../lib/geo";
 import { DE } from "../lib/i18n/dictionaries";
 import { measuredWindow, openingSummary } from "../lib/openings";
@@ -117,6 +118,8 @@ const [
   portraits,
   portraitsEn,
   openings,
+  origins,
+  drive,
 ] = await Promise.all([
   load("passes.json"),
   load("tours.json"),
@@ -136,6 +139,8 @@ const [
   load("portraits.json"),
   load("i18n/en/portraits.json"),
   load("generated/openings.json"),
+  load("origins.json"),
+  load("generated/drive-times.json"),
 ]);
 
 for (const file of Object.keys(FILES) as DataFileName[]) {
@@ -860,6 +865,25 @@ if (passes && portraits) {
         !portraitsEn[s]?.sides?.every((x) => x.character),
     ).length;
     if (sides) translationGaps.push(`portraits.sides ${sides}/${slugs.length}`);
+  }
+}
+// The drive from home (plan 36): every origin a row, every row every road,
+// loop, town and area – a target added since the last `data:drive` would
+// pass the drive chip never, which reads as "too far" rather than "unknown".
+if (origins && drive && passes && tours && towns && destinations) {
+  const keys = new Set([
+    ...driveTargets(passes, tours, towns, destinations).map((t) => t.key),
+    ...destinations.map((d) => entityKey("destination", d.slug)),
+  ]);
+  for (const o of origins) {
+    const row = drive[o.slug];
+    const missing = row
+      ? [...keys].filter((k) => !(k in row)).length
+      : keys.size;
+    if (missing)
+      warnings.push(
+        `Anreise ab ${o.slug}: ${missing} Ziele ohne Fahrzeit (bun run data:drive)`,
+      );
   }
 }
 if (translationGaps.length)

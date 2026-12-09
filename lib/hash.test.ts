@@ -270,6 +270,7 @@ interface Row<K extends keyof Filters> {
 const ROWS = {
   difficulty: { key: "d", value: [2, 4] },
   favoritesOnly: { key: null },
+  maxDrive: { key: "az", value: 4 },
   maxTraffic: { key: "v", value: 3 },
   maxValleyTmax: { key: "h", value: 22 },
   maxWetDays: { key: "w", value: 8 },
@@ -281,6 +282,7 @@ const ROWS = {
   // The half-month is the one key every link carries: it is what the app opens
   // on, so it is written even when it equals the default.
   onDate: { key: "k", value: true },
+  origin: { key: "an", value: "muenchen" },
   pastEditions: { key: "y", value: true },
   period: { elides: false, key: "t", value: 6.5 },
   query: { key: "q", value: "stelvio" },
@@ -307,7 +309,7 @@ describe("every filter key", () => {
     expect(Object.keys(ROWS).toSorted()).toEqual(
       Object.keys(DEFAULT_FILTERS).toSorted(),
     );
-    expect(hashed).toHaveLength(18);
+    expect(hashed).toHaveLength(20);
   });
 
   test("each key carries a non-default value there and back", () => {
@@ -340,7 +342,7 @@ describe("every filter key", () => {
         }),
       ),
     ).toBe(
-      "a=pass,spur&b=30&be=4&bl=gravel,mixed&c=46.5253,10.4541&d=2-4&e=toll&f=1&g=Jura&h=22&k=true&m=2000&o=beauty&pi=60&q=stelvio&r=event,permanent&s=open,risky&t=6.5&v=3&w=8&y=true&z=9.75",
+      "a=pass,spur&an=muenchen&az=4&b=30&be=4&bl=gravel,mixed&c=46.5253,10.4541&d=2-4&e=toll&f=1&g=Jura&h=22&k=true&m=2000&o=beauty&pi=60&q=stelvio&r=event,permanent&s=open,risky&t=6.5&v=3&w=8&y=true&z=9.75",
     );
   });
 

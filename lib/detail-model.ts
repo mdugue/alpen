@@ -10,6 +10,7 @@ import {
 import type { Bases, BaseVerdict, DerivedVerdict } from "@/lib/destination";
 import { portraitOf } from "@/lib/detail-state";
 import type { DetailState } from "@/lib/detail-state";
+import { driveText } from "@/lib/drive";
 import { fill, surfaceWord } from "@/lib/i18n";
 import type { Messages } from "@/lib/i18n";
 import type { PageBundle } from "@/lib/page-data";
@@ -38,6 +39,7 @@ import type {
   ClimateBucket,
   ClimateYear,
   Destination,
+  DriveRow,
   LatLon,
   Pass,
   PassPortrait,
@@ -131,6 +133,8 @@ export interface Verdict {
 
 interface Common {
   period: Period;
+  /** How far by car from the visitor's origin (`driveText`); `null` without one. */
+  drive: string | null;
   /** What the pointer is over, anywhere on screen; every name here lights a mark. */
   hovered: Selection | null;
   kicker: string;
@@ -257,6 +261,8 @@ export interface DetailInput {
   period: Period;
   hovered: Selection | null;
   detail: DetailState;
+  /** The drive times from the visitor's origin (`lib/drive.ts`), when one is chosen and loaded. */
+  drive?: { row: DriveRow | null; origin: string };
   /** The page's words: every sentence of the model is in them. */
   w: Messages;
 }
@@ -341,6 +347,15 @@ export const detailModel = (
   const { period, w } = state;
   const common = {
     detail: state.detail,
+    drive: state.drive
+      ? driveText(
+          state.drive.row,
+          state.drive.origin,
+          selection.kind,
+          selection.slug,
+          w,
+        )
+      : null,
     hovered: state.hovered,
     period,
   };

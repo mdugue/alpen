@@ -13,6 +13,9 @@ Seiten vorkommen – von „abgeleitet“ bis „zugeschneit“.
   abzweigt, etwa die Edelweißspitze von der Großglockner Hochalpenstraße. Sie
   ist ein eigener Eintrag mit eigenem Profil ab dem Abzweig; die
   Hauptstraße verlinkt ihre Abstecher unter den Auffahrten.
+- **Anreise** – die Fahrzeit mit dem Auto von einer der 40 Startstädte,
+  abgeleitet aus dem Straßennetz von OpenRouteService, ohne Stau. Der Filter
+  „Anreise“ lässt nur, was in so vielen Stunden erreichbar ist.
 - **Auffahrt** – ein klassischer Anstieg zu einer Straße, von einem Startort
   im Tal bis zum Passpunkt. Ein Pass hat meist zwei oder mehr Auffahrten,
   jede mit eigenem Straßenverlauf und Höhenprofil.

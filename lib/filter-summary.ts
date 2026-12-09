@@ -5,6 +5,8 @@ import {
   ALL_TOUR_TYPES,
   ALL_TYPES,
   DEFAULT_FILTERS,
+  DRIVE_NONE,
+  DRIVE_OPTIONS,
   BEAUTY_OPTIONS,
   ELEVATION_OPTIONS,
   FAME_OPTIONS,
@@ -17,6 +19,7 @@ import {
   WET_OPTIONS,
 } from "@/lib/app-state";
 import type { Filters, OptionLabel, Options } from "@/lib/app-state";
+import { originBySlug, originName } from "@/lib/drive";
 import type { Messages } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { periodLabel } from "@/lib/period";
@@ -33,6 +36,7 @@ import { fmt, listOr } from "@/lib/utils";
  */
 export const CRITERIA = [
   { group: "where", id: "ranges" },
+  { group: "where", id: "drive" },
   { group: "where", id: "favorites" },
   { group: "road", id: "fame" },
   { group: "road", id: "difficulty" },
@@ -128,6 +132,16 @@ export const appliedFilters = (f: Filters, w: Messages): AppliedFilter[] => {
       ...g,
       ranges: ALL_RANGES,
     }));
+  const origin = originBySlug(f.origin);
+  if (f.maxDrive !== DRIVE_NONE && origin)
+    add(
+      "drive",
+      fill(v.filter.drive, {
+        option: optionLabel(DRIVE_OPTIONS, f.maxDrive, w),
+        origin: originName(origin, w.lang),
+      }),
+      (g) => ({ ...g, maxDrive: DRIVE_NONE }),
+    );
   const status = pickedMembers(f.status, ALL_STATUS);
   if (status.length)
     add(
@@ -267,12 +281,13 @@ export const isStandard = (f: Filters, w: Messages) =>
   f.minFame === DEFAULT_FILTERS.minFame && filterCount(f, w) === 1;
 
 /**
- * Back to what the app opens on. The period, the sort and the search survive
- * it: the half-month lives in the season bar, the sort is a preference, and
+ * Back to what the app opens on. The period, the sort, the search and the
+ * origin of the drive survive it: the half-month lives in the season bar, the sort is a preference, and
  * the search field has its own way out.
  */
 export const standardFilters = (f: Filters): Filters => ({
   ...DEFAULT_FILTERS,
+  origin: f.origin,
   period: f.period,
   query: f.query,
   sort: f.sort,
@@ -286,6 +301,7 @@ export const standardFilters = (f: Filters): Filters => ({
  */
 export const resetFilters = (f: Filters): Filters => ({
   ...NO_FILTERS,
+  origin: f.origin,
   period: f.period,
   sort: f.sort,
 });

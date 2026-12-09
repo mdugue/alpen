@@ -40,6 +40,11 @@ export const sidebar = {
   filters: {
     beauty: "Schönheit, 5 ist am schönsten",
     difficulty: "Schwierigkeit",
+    /** The drive chips: where from, and how long by car. */
+    drive: "Fahrzeit mit dem Auto (abgeleitet, ohne Stau)",
+    driveFrom: "Start",
+    driveHint:
+      "Gemessen auf dem Straßennetz von OpenRouteService, ohne Stau und Pausen; Fähren zählen mit. Zum Fuß des nächsten Anstiegs, zum Start der Runde, zum Ort.",
     elevation: "Höhe des Scheitelpunkts",
     /** `n` is where a classic starts (`CLASSIC_FAME`). */
     fame: "Bekanntheit, ab {n} ein Klassiker",

@@ -126,6 +126,13 @@ export const panel = {
     townsTitle: "Towns to stay in",
     travelTitle: "Multi-day and getting there",
   },
+  drive: {
+    hours: "{h} h {m} min",
+    hoursOnly: "{h} h",
+    line: "About {time} by car from {origin} (derived, without traffic)",
+    minutes: "{m} min",
+    noRoad: "No road from {origin}",
+  },
   external: {
     newTab: " (opens in a new tab)",
   },

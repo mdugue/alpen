@@ -80,7 +80,17 @@ steht, wo gerade am meisten gut befahrbar ist, vor allem schöne Straßen.
 Jede Zeile nennt, wie viele Straßen des Gebiets gut sind („9 von 10
 Straßen gut“), und trägt einen Saisonstreifen. Die Filter für Straßen (Höhe,
 Schwierigkeit usw.) wirken auf diese Liste nicht – ein Gebiet wird an all
-seinen Straßen gemessen –, wohl aber die Suche und „Nur Gemerkte“.
+seinen Straßen gemessen –, wohl aber die Suche, „Nur Gemerkte“, das
+Gebirge und die Anreise.
+
+**Anreise.** Im Filter „Anreise“ wählt man eine von 40 Städten als Start und
+dann, wie viele Stunden die Fahrt mit dem Auto dauern darf. Er wirkt auf
+Straßen, Touren, Orte und Reiseziele gleich. Die Zeit ist abgeleitet: einmal
+auf dem Straßennetz von OpenRouteService berechnet, ohne Stau und Pausen,
+Fähren mitgezählt – bis zum Fuß des nächsten Anstiegs, zum Start einer
+Runde, zur Ortsmitte; ein Gebiet ist so nah wie sein nächster Standort.
+Die zuletzt gewählte Stadt merkt sich das Gerät, und jedes Panel nennt dann
+die Fahrzeit von dort.
 
 Auf der Karte ist ein Reiseziel eine durchscheinende blaue Umrandung um
 seine Mitte, seine Passhöhen und seine Orte, bei jeder Zoomstufe. Blau ist

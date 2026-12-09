@@ -634,6 +634,40 @@ export const OpeningRecord = z.strictObject({
 });
 /** Key: pass slug. */
 export const Openings = z.record(Slug, OpeningRecord);
+
+// ── Where a trip starts, and how long the drive is (plan 36) ─────────────────
+
+/**
+ * A city a visitor may drive from (`data/origins.json`): the drive times are
+ * measured from here (`scripts/build-drive-times.ts`). Its own country code
+ * rather than `Country`, which lists where the roads are – a trip to the Alps
+ * also starts in Amsterdam.
+ */
+export const Origin = z.strictObject({
+  country: z.string().regex(/^[A-Z]{2}$/u, "Land: zwei Großbuchstaben"),
+  // Europe rather than the box the roads lie in (`LatLon`): Hamburg is
+  // north of every road.
+  lat: z.number().min(35).max(60),
+  lon: z.number().min(-10).max(25),
+  /** The German name, the source like everywhere. */
+  name: z.string().min(2),
+  /** Where the English name differs: "Munich" for "München". */
+  nameEn: z.string().min(2).optional(),
+  slug: Slug,
+});
+export const Origins = z.array(Origin);
+
+/**
+ * Minutes by car from one origin to one entity (`entityKey`: "pass:stelvio",
+ * "destination:oisans"), as ORS's car graph answers without traffic; `null` where
+ * no road leads there (an island). Rounded to whole minutes.
+ */
+export const DriveRow = z.record(
+  z.string(),
+  z.number().int().min(0).nullable(),
+);
+/** Key: origin slug. */
+export const DriveTimes = z.record(Slug, DriveRow);
 // ── Output of scripts/build-photos.ts ────────────────────────────────────────
 
 /**
@@ -860,6 +894,7 @@ const translated = <S extends z.ZodType>(schema: S): DataFile<S> => ({
 export const FILES = {
   "destinations.json": curated(Destinations),
   "generated/climate.json": generated(Climate),
+  "generated/drive-times.json": generated(DriveTimes),
   "generated/openings.json": generated(Openings),
   "generated/photos.json": generated(Photos),
   "generated/profiles.json": generated(Profiles),
@@ -872,6 +907,7 @@ export const FILES = {
   "i18n/en/portraits.json": translated(PortraitTranslations),
   "i18n/en/tours.json": translated(TourTranslations),
   "i18n/en/towns.json": translated(TownTranslations),
+  "origins.json": curated(Origins),
   "passes.json": curated(Passes),
   "portraits.json": curated(Portraits),
   "tours.json": curated(Tours),

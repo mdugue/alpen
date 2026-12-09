@@ -4,6 +4,7 @@ import path from "node:path";
 
 import destinationsJson from "@/data/destinations.json";
 import climateJson from "@/data/generated/climate.json";
+import driveJson from "@/data/generated/drive-times.json";
 import openingsJson from "@/data/generated/openings.json";
 import photosJson from "@/data/generated/photos.json";
 import profilesJson from "@/data/generated/profiles.json";
@@ -22,6 +23,7 @@ import { membersOf } from "@/lib/destination";
 import type { DestinationMembers } from "@/lib/destination";
 import { DETAIL_ASSET_DIR, detailAssets } from "@/lib/detail-assets";
 import type { DetailAssets } from "@/lib/detail-assets";
+import { DRIVE_FILES, driveAssets } from "@/lib/drive-assets";
 import { DEFAULT_LANG } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { MAP_ASSET_DIR, mapAssets } from "@/lib/map-assets";
@@ -207,6 +209,20 @@ const getMapAssets = (): MapAssets => {
     "build-map-assets.ts",
   );
   return assets;
+};
+
+/**
+ * One URL per origin for its drive times (`lib/drive-assets.ts`); the file is
+ * asked for once a visitor chooses where they start.
+ */
+const getDriveFiles = (): Record<string, string> => {
+  const { files, urls } = driveAssets(S.DriveTimes.parse(driveJson));
+  assertWritten(
+    DRIVE_FILES.dir,
+    files.map((f) => f.name),
+    "build-detail-assets.ts",
+  );
+  return urls;
 };
 
 /** Tours within reach of each pass, tour start and town, see `lib/nearby.ts`. */
@@ -419,6 +435,7 @@ export const getPageData = (lang: Lang): PageWire => {
     destinationMembers: getDestinationMembers(),
     destinations: lists.destinations,
     detail: getDetailAssets(lang),
+    driveFiles: getDriveFiles(),
     nearbyTours: getNearbyTours(),
     openings,
     passes: lists.passes,

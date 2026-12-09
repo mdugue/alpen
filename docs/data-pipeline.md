@@ -124,12 +124,13 @@ reformat a file a run only meant to add one entry to.
 | `bun run data:photos`                         | after adding an entity, or to refresh the slideshow                                                                               | Wikimedia Commons                                                                               | `data/generated/photos.json`                                                                                 |
 | `bun run data:openings`                       | once a year, after the November closures                                                                                          | alpen-paesse.ch, one page per pass with `alpenPaesse`                                           | `data/generated/openings.json`                                                                               |
 | `bun run analyze:openings`                    | after `data:openings`, or after editing a Swiss pass's window                                                                     | nothing – offline                                                                               | nothing; prints the curated windows against the record                                                       |
+| `bun run data:drive [--only <origin>]`        | after adding an origin, a road, a loop, a town or an area (`data:check` warns)                                                    | ORS matrix (car), ~20 requests for 40 origins                                                   | `data/generated/drive-times.json`                                                                            |
 | `bun run data:check [--explain]`              | before every commit that touches data; runs in CI                                                                                 | nothing – offline                                                                               | nothing; prints errors and warnings                                                                          |
 | `bun run data:schema`                         | in the same PR as a change to `lib/schema.ts`                                                                                     | nothing                                                                                         | `data/schema/*.schema.json`                                                                                  |
 | `bun run analyze:branches [slug…]`            | before adding detours: which paved dead ends leave a road and climb?                                                              | Overpass and Open-Meteo elevation, recorded in `scripts/.cache/branches`                        | nothing; prints per road the dead ends that climb, with name, km, gain and whether an entry is there already |
 | `bun run scripts/analyze-coverage.ts [slug…]` | before a curation round: where is a base thin? (`--tours`: what a tour rides over; `--climbs`: every climb on its height profile) | Overpass, OpenTopoData (EU-DEM) for `--climbs`, recorded per query in `scripts/.cache/coverage` | nothing; prints listed roads, candidates and single-sided passes per base and reach band                     |
 | `bun run map:glyphs`                          | only when the font or the glyph ranges change                                                                                     | the Inter release, fontnik                                                                      | `public/map/fonts` (committed)                                                                               |
-| `bun dev` / `bun run build`                   | always                                                                                                                            | nothing                                                                                         | `public/map`, `public/detail`, `public/maplibre` (all git-ignored)                                           |
+| `bun dev` / `bun run build`                   | always                                                                                                                            | nothing                                                                                         | `public/map`, `public/detail`, `public/drive`, `public/maplibre` (all git-ignored)                           |
 
 The coverage report is how a candidate becomes an entry: it asks Overpass for
 every `mountain_pass` and `natural=saddle` node within `REACH_MAX_KM` of a base
@@ -200,7 +201,7 @@ Every host in stage 2, what it is good at, and what it cannot do. Nothing here
 is asked at runtime.
 
 Every request a script makes goes through one seam. `scripts/lib/hosts.ts`
-holds one function per question – `ors.route`, `osrm.route`,
+holds one function per question – `ors.route`, `ors.matrix`, `osrm.route`,
 `openMeteo.elevation`, `openMeteo.archive`, `overpass.query`, `osmMap.bbox`,
 `commons.geosearch`, `commons.search`, `commons.thumbnail`, `github.release` –
 and each composes its URL, names the weight the host bills and parses the
@@ -242,26 +243,29 @@ the reader, not sources for the app.
 
 ## What ends up on disk
 
-| File                                 | Key                                   | Written by            | Format                               | In git | Read by                                    |
-| ------------------------------------ | ------------------------------------- | --------------------- | ------------------------------------ | ------ | ------------------------------------------ |
-| `data/passes.json`                   | `slug`                                | a human               | array of `Pass`                      | yes    | everything                                 |
-| `data/tours.json`                    | `slug`                                | a human               | array of `Tour`                      | yes    | everything                                 |
-| `data/towns.json`                    | `slug`                                | a human               | array of `Town`                      | yes    | everything                                 |
-| `data/destinations.json`             | `slug`                                | a human               | array of `Destination`               | yes    | the areas, `data:check`                    |
-| `data/i18n/en/*.json`                | `slug`                                | a human               | the prose fields, in English         | yes    | the English pages, `data:check`            |
-| `data/generated/summits.json`        | `<pass-slug>`                         | `data:build`          | `{ dem, roadDist, lat, lon }`        | yes    | the gate, `data:check`, `data:locate`      |
-| `data/generated/routes.json`         | `<pass-slug>:<i>`, `tour:<tour-slug>` | `data:build`          | `[lat, lon][]`                       | yes    | map assets, profiles, `data:check`         |
-| `data/generated/routes-meta.json`    | as `routes.json`                      | `data:build`          | `{ source, fetchedAt, inputs }`      | yes    | the retry rules, `data:check`              |
-| `data/generated/rejected.json`       | as `routes.json`                      | `data:build`          | reasons + measured values + `inputs` | yes    | the retry rules, `data:check`, the curator |
-| `data/generated/profiles.json`       | `<pass-slug>:<i>`                     | `data:build`          | `dist`, `ele`, gain, gradients       | yes    | detail assets, valley heights              |
-| `data/generated/climate.json`        | `<pass-slug>`                         | `data:build`          | 24 half-months × 5 values            | yes    | the status heuristic, the climate chart    |
-| `data/generated/photos.json`         | `pass-<slug>` · `tour-…` · `town-…`   | `data:photos`         | URL, author, licence, blur data URI  | yes    | detail assets                              |
-| `data/generated/openings.json`       | `<pass-slug>`                         | `data:openings`       | per year `[opens, closes]` as MM-DD  | yes    | the status heuristic, the season line      |
-| `data/schema/*.schema.json`          | –                                     | `data:schema`         | JSON Schema                          | yes    | the editor                                 |
-| `public/map/routes.<hash>.geojson`   | –                                     | `build-map-assets`    | GeoJSON, simplified to 5 m           | no     | MapLibre                                   |
-| `public/map/style-{light,dark}.json` | –                                     | `build-map-style`     | MapLibre style                       | no     | a style editor, not the app                |
-| `public/map/fonts/**`                | –                                     | `map:glyphs`          | SDF glyph ranges                     | yes    | MapLibre                                   |
-| `public/detail/<entity>.<hash>.json` | –                                     | `build-detail-assets` | profiles + photo metadata            | no     | the detail panel                           |
+| File                                 | Key                                   | Written by            | Format                                 | In git | Read by                                    |
+| ------------------------------------ | ------------------------------------- | --------------------- | -------------------------------------- | ------ | ------------------------------------------ |
+| `data/passes.json`                   | `slug`                                | a human               | array of `Pass`                        | yes    | everything                                 |
+| `data/tours.json`                    | `slug`                                | a human               | array of `Tour`                        | yes    | everything                                 |
+| `data/towns.json`                    | `slug`                                | a human               | array of `Town`                        | yes    | everything                                 |
+| `data/destinations.json`             | `slug`                                | a human               | array of `Destination`                 | yes    | the areas, `data:check`                    |
+| `data/i18n/en/*.json`                | `slug`                                | a human               | the prose fields, in English           | yes    | the English pages, `data:check`            |
+| `data/generated/summits.json`        | `<pass-slug>`                         | `data:build`          | `{ dem, roadDist, lat, lon }`          | yes    | the gate, `data:check`, `data:locate`      |
+| `data/generated/routes.json`         | `<pass-slug>:<i>`, `tour:<tour-slug>` | `data:build`          | `[lat, lon][]`                         | yes    | map assets, profiles, `data:check`         |
+| `data/generated/routes-meta.json`    | as `routes.json`                      | `data:build`          | `{ source, fetchedAt, inputs }`        | yes    | the retry rules, `data:check`              |
+| `data/generated/rejected.json`       | as `routes.json`                      | `data:build`          | reasons + measured values + `inputs`   | yes    | the retry rules, `data:check`, the curator |
+| `data/generated/profiles.json`       | `<pass-slug>:<i>`                     | `data:build`          | `dist`, `ele`, gain, gradients         | yes    | detail assets, valley heights              |
+| `data/generated/climate.json`        | `<pass-slug>`                         | `data:build`          | 24 half-months × 5 values              | yes    | the status heuristic, the climate chart    |
+| `data/generated/photos.json`         | `pass-<slug>` · `tour-…` · `town-…`   | `data:photos`         | URL, author, licence, blur data URI    | yes    | detail assets                              |
+| `data/generated/openings.json`       | `<pass-slug>`                         | `data:openings`       | per year `[opens, closes]` as MM-DD    | yes    | the status heuristic, the season line      |
+| `data/origins.json`                  | `slug`                                | a human               | the 40 cities a drive starts from      | yes    | the drive chip, the panel line             |
+| `data/generated/drive-times.json`    | `<origin-slug>` → entity key          | `data:drive`          | minutes by car, `null` without a road  | yes    | `public/drive`                             |
+| `data/schema/*.schema.json`          | –                                     | `data:schema`         | JSON Schema                            | yes    | the editor                                 |
+| `public/map/routes.<hash>.geojson`   | –                                     | `build-map-assets`    | GeoJSON, simplified to 5 m             | no     | MapLibre                                   |
+| `public/map/style-{light,dark}.json` | –                                     | `build-map-style`     | MapLibre style                         | no     | a style editor, not the app                |
+| `public/map/fonts/**`                | –                                     | `map:glyphs`          | SDF glyph ranges                       | yes    | MapLibre                                   |
+| `public/detail/<entity>.<hash>.json` | –                                     | `build-detail-assets` | profiles + photo metadata              | no     | the detail panel                           |
+| `public/drive/<origin>.<hash>.json`  | –                                     | `build-detail-assets` | one origin's row of `drive-times.json` | no     | the drive chip, the panel line             |
 
 The rule behind the "In git" column: a file is committed when producing it
 costs an API call, and derived when producing it costs only CPU. That is why

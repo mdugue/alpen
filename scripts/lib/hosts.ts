@@ -111,7 +111,45 @@ const stitched = async (
   return out;
 };
 
+/** ORS's matrix endpoint takes up to this many source–destination pairs. */
+export const MATRIX_ELEMENTS = 3500;
+const OrsMatrix = z.object({
+  durations: z.array(z.array(z.number().nullable())),
+});
+
 export const ors = {
+  /**
+   * Seconds by car from each source to each destination, on ORS's car graph
+   * without traffic; `null` where no road connects the two (an island). One
+   * request carries up to `MATRIX_ELEMENTS` pairs, so the caller sizes its
+   * batches (`scripts/build-drive-times.ts`).
+   */
+  matrix: async (
+    t: Transport,
+    sources: LatLon[],
+    destinations: LatLon[],
+  ): Promise<(number | null)[][]> => {
+    const json = OrsMatrix.parse(
+      await t.getJson(
+        "ors",
+        "https://api.heigit.org/openrouteservice/v2/matrix/driving-car",
+        {
+          body: JSON.stringify({
+            destinations: destinations.map((_, i) => sources.length + i),
+            locations: [...sources, ...destinations].map((c) => [c.lon, c.lat]),
+            metrics: ["duration"],
+            sources: sources.map((_, i) => i),
+          }),
+          headers: {
+            Authorization: ORS_KEY,
+            "Content-Type": "application/json",
+          },
+          method: "POST",
+        },
+      ),
+    );
+    return json.durations;
+  },
   /**
    * The route through the waypoints, 50 per request, on the graph the road's
    * surface asks for (`profileOf`): road cycling for asphalt, mountain for

@@ -154,6 +154,17 @@ export const panel = {
     townsTitle: "Orte als Standort",
     travelTitle: "Mehrtägig und Anreise",
   },
+  /**
+   * The drive from the origin the visitor chose (plan 36): measured on the
+   * car graph without traffic, and the line says so.
+   */
+  drive: {
+    hours: "{h} h {m} min",
+    hoursOnly: "{h} h",
+    line: "Ab {origin} etwa {time} mit dem Auto (abgeleitet, ohne Stau)",
+    minutes: "{m} min",
+    noRoad: "Ab {origin} nicht mit dem Auto erreichbar",
+  },
   /** The outbound link buttons. */
   external: {
     newTab: " (öffnet in neuem Tab)",

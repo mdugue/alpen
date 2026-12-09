@@ -176,6 +176,16 @@ prop, and that is the line: the climate series is 42 KB gzipped and
 would mean a filter counting wrong for a moment (see
 ["A filter is a chip, and no chip lies"](./ui-conventions.md#a-filter-is-a-chip-and-no-chip-lies)).
 
+The drive times (plan 36) follow the same line from the other side. The
+lists read them on every keystroke once the drive chip is set, which would
+make them a prop – but forty origins of ~950 times each would ride on every
+prerendered route for a chip most visits never press, and a visitor reads
+only one origin's row. So `build-detail-assets` also writes one
+content-hashed file per origin into `public/drive` (`lib/drive-assets.ts`),
+the page carries the forty URLs, and the explorer fetches the one chosen
+(`useFetch`). While it is on its way the chip filters nothing: a list that
+empties for the time a 25 KB file takes says something false.
+
 ### What stays a prop travels packed, because every page carries it
 
 The `"use cache"` on the layout renders the explorer once per language, but

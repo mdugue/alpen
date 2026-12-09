@@ -21,6 +21,7 @@
     "data:check": "bun run scripts/check-data.ts",
     "data:photos": "bun run scripts/build-photos.ts",
     "data:openings": "bun run scripts/build-openings.ts",
+    "data:drive": "bun run scripts/build-drive-times.ts",
     "data:locate": "bun run scripts/locate-pass.ts",
     "data:backfill": "bash scripts/backfill.sh",
     "data:schema": "bun run scripts/emit-json-schema.ts",

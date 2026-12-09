@@ -126,6 +126,7 @@ export const bundleOf = (
   destinationMembers: {},
   destinations: [],
   detail: {},
+  driveFiles: {},
   nearbyTours: {},
   openings: {},
   passIndex: indexBySlug(passes),
