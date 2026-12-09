@@ -180,10 +180,10 @@ describe("liveTransport", () => {
       t.getJson("ors", "https://ors/v2/directions"),
     );
     expect(error).toBeInstanceOf(HttpError);
-    expect((error as HttpError).status).toBe(404);
-    expect((error as HttpError).message).toBe(
-      "404 x https://ors/v2/directions",
-    );
+    expect(error).toMatchObject({
+      message: "404 x https://ors/v2/directions",
+      status: 404,
+    });
   });
 
   test("the reason is the body when it is not JSON, whitespace folded and cut", async () => {

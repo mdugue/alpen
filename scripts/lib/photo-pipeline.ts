@@ -294,12 +294,10 @@ export const runPhotos = async ({
     try {
       found = await photosFor(place, ask);
     } catch (error) {
-      if (
-        !(
-          error instanceof RateLimitedError ||
-          error instanceof QuotaExhaustedError
-        )
-      )
+      if (!(
+        error instanceof RateLimitedError ||
+        error instanceof QuotaExhaustedError
+      ))
         throw error;
       stopped = error.message;
       break;
