@@ -1,6 +1,6 @@
 # 37 · Measured difficulty and traffic, beside the editorial scales
 
-**Status:** in progress · **Effort:** S–M · **Depends on:** 04 (profiles),
+**Status:** in progress ([#113](https://github.com/mdugue/alpen/pull/113)) · **Effort:** S–M · **Depends on:** 04 (profiles),
 15 (the detail file) · **Unblocks:** a curator's look at the outliers
 
 ## Goal

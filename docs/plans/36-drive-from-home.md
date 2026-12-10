@@ -1,6 +1,6 @@
 # 36 · The drive from home
 
-**Status:** in progress · **Effort:** M · **Depends on:** 22 (the filter
+**Status:** in progress ([#113](https://github.com/mdugue/alpen/pull/113)) · **Effort:** M · **Depends on:** 22 (the filter
 bar), 30 (the areas' base towns) · **Unblocks:** sorting areas by distance
 
 ## Goal
