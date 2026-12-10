@@ -15,7 +15,9 @@ const GRADIENT_COLORS = [
   { color: "oklch(0.6 0.18 30)", label: "9–12 %", max: 12 },
   { color: "oklch(0.45 0.16 350)", label: "> 12 %", max: Infinity },
 ];
-const colorFor = (g: number) => GRADIENT_COLORS.find((c) => g < c.max)!.color;
+/** A gradient that is no number has no class and is left unpainted. */
+const colorFor = (g: number) =>
+  GRADIENT_COLORS.find((c) => g < c.max)?.color ?? "transparent";
 
 const W = 360;
 const H = 96;

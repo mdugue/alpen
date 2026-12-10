@@ -16,9 +16,7 @@ import {
 const fromHere = (request: NextRequest): boolean => {
   const referer = request.headers.get("referer");
   return (
-    referer !== null &&
-    URL.canParse(referer) &&
-    new URL(referer).host === request.headers.get("host")
+    referer !== null && URL.parse(referer)?.host === request.headers.get("host")
   );
 };
 

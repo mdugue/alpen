@@ -312,6 +312,14 @@ export default defineConfig({
       rules: { "react/no-danger": "off", "require-await": "off" },
     },
     {
+      // The sitemap is a static metadata route, rendered once by `next build`:
+      // the module is evaluated at build time and nowhere else, so its one
+      // `new Date()` is the build's date – which is what `lastModified` means
+      // for data baked into the bundle.
+      files: ["app/sitemap.ts"],
+      rules: { "react-doctor/no-impure-call-at-module-scope": "off" },
+    },
+    {
       // The /wissen pages read their Markdown with `readFileSync` at build
       // time, inside a `"use cache"` function. The brackets of the catch-all
       // segment are escaped: unescaped, the glob reads them as a character

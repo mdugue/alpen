@@ -578,4 +578,6 @@ serve, so `scripts/copy-maplibre-worker.ts` copies the worker into
 `pass-map.tsx` calls `setWorkerUrl`. And computed CSS custom properties come
 back as `lab()`, which MapLibre cannot parse; `toRgb` in
 `components/map/app-layers.ts` converts them through a canvas pixel before they
-reach the style.
+reach the style. MapLibre reads `oklch()` and `oklab()` since 6.19, but not
+`lab()` or `color-mix()` – and the computed value is what the browser hands
+back, not what `app/globals.css` wrote – so the pixel stays.

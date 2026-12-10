@@ -2,7 +2,7 @@
 
 import { Coffee, Search, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useT } from "@/components/i18n";
 import { useSheet } from "@/components/mobile-sheet";
@@ -113,14 +113,17 @@ export const Sidebar = (p: SidebarProps) => {
   // flight and the detail drawer sliding in over this very list. The list
   // stays where it is put, so by the time the detail is dismissed the row is
   // where it should be.
-  useEffect(() => {
-    if (!currentRow) return;
-    lists.current?.querySelector(`[data-row="${currentRow}"]`)?.scrollIntoView({
+  const reveal = useEffectEvent((key: string) => {
+    lists.current?.querySelector(`[data-row="${key}"]`)?.scrollIntoView({
       behavior: p.variant === "sheet" ? "instant" : "smooth",
       block: "nearest",
     });
-    // Intentional: the row is the trigger; the variant only says how to get there.
-    // oxlint-disable-next-line react/exhaustive-deps
+  });
+  useEffect(() => {
+    if (currentRow) reveal(currentRow);
+    // Intentional: the tab is a trigger it does not read – switching tabs
+    // mounts the list that may hold the row.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [currentRow, p.tab]);
 
   /**
