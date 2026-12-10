@@ -7,31 +7,16 @@ import {
   DialogDescription as DialogDescriptionPrimitive,
   Dialog as DialogPrimitive,
   DialogTitle as DialogTitlePrimitive,
-  DialogTrigger as DialogTriggerPrimitive,
 } from "@ui-sdk/react/dialog";
 import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-
-type Styled<T extends React.ElementType> = Omit<
-  React.ComponentProps<T>,
-  "className"
-> & { className?: string };
+import type { Styled } from "@/components/ui/styled";
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive>) {
   return <DialogPrimitive {...props} />;
-}
-
-function DialogTrigger(
-  props: React.ComponentProps<typeof DialogTriggerPrimitive>,
-) {
-  return <DialogTriggerPrimitive {...props} />;
-}
-
-function DialogClose(props: React.ComponentProps<typeof DialogClosePrimitive>) {
-  return <DialogClosePrimitive {...props} />;
 }
 
 function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
@@ -49,12 +34,10 @@ function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
 function DialogContent({
   className,
   children,
-  showCloseButton = true,
   closeLabel,
   ...props
 }: Omit<Styled<typeof DialogContentPrimitive>, "children"> & {
   children?: React.ReactNode;
-  showCloseButton?: boolean;
   /**
    * The close button's name for screen readers. A prop, not `useT()`: the
    * knowledge base renders dialogs outside the explorer's words.
@@ -72,20 +55,19 @@ function DialogContent({
         {...props}
       >
         {children}
-        {showCloseButton && (
-          <DialogClosePrimitive
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon />
-            <span className="sr-only">{closeLabel}</span>
-          </DialogClosePrimitive>
-        )}
+
+        <DialogClosePrimitive
+          render={
+            <Button
+              variant="ghost"
+              className="absolute top-2 right-2"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">{closeLabel}</span>
+        </DialogClosePrimitive>
       </DialogContentPrimitive>
     </>
   );
@@ -96,19 +78,6 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-header"
       className={cn("flex flex-col gap-1", className)}
-      {...props}
-    />
-  );
-}
-
-function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className,
-      )}
       {...props}
     />
   );
@@ -141,14 +110,4 @@ function DialogDescription({
   );
 }
 
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-  DialogTrigger,
-};
+export { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle };

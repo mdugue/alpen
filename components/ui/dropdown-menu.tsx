@@ -12,10 +12,7 @@ import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import type * as React from "react";
 
-type Styled<T extends React.ElementType> = Omit<
-  React.ComponentProps<T>,
-  "className"
-> & { className?: string };
+import type { Styled } from "@/components/ui/styled";
 
 function DropdownMenu(props: React.ComponentProps<typeof MenuPrimitive>) {
   return <MenuPrimitive {...props} />;

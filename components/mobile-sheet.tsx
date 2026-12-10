@@ -7,7 +7,6 @@ import {
   DrawerContent,
   DrawerHandle,
   DrawerTitle,
-  DrawerTrigger,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 
@@ -168,6 +167,8 @@ export const MobileSheet = ({
 
   return (
     <Drawer
+      // Rendered inside the list's sheet: stacks on it (see `Drawer`).
+      nested={over}
       open={open}
       modal={false}
       closeOnOutsidePress={false}
@@ -183,12 +184,6 @@ export const MobileSheet = ({
         if (!next) onClose();
       }}
     >
-      {/*
-        A drawer stacks on the one its trigger stands in, and this one is
-        opened by the state rather than a trigger. A trigger nobody sees,
-        rendered inside the sheet behind, is how it learns where it stands.
-      */}
-      {over && <DrawerTrigger aria-hidden className="hidden" tabIndex={-1} />}
       <DrawerContent
         finalFocus="none"
         initialFocus="none"
@@ -212,7 +207,7 @@ export const MobileSheet = ({
         }
       >
         <DrawerTitle className="sr-only">{label}</DrawerTitle>
-        {/* Tap target for everyone who does not swipe: collapsed ↔ expanded. */}
+        {/* Tap target for everyone who does not swipe: the next snap point. */}
         <DrawerHandle
           aria-label={isCollapsed ? handle.expand : handle.collapse}
         />

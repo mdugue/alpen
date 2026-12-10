@@ -1,11 +1,5 @@
 "use client";
 
-import {
-  Slider,
-  SliderControl,
-  SliderThumb,
-  SliderTrack,
-} from "@ui-sdk/react/slider";
 import { Info, RotateCcw } from "lucide-react";
 
 import { useT } from "@/components/i18n";
@@ -16,6 +10,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Slider,
+  SliderControl,
+  SliderThumb,
+  SliderTrack,
+} from "@/components/ui/slider";
 import {
   Tooltip,
   TooltipContent,
@@ -249,7 +249,11 @@ export const SeasonBand = ({
         max={PERIODS.length - 1}
         largeStep={2}
         thumbAlignment="edge"
-        format={(i) => spoken(band.bars[i] ?? bar, band.lat, t)}
+        format={(i) => {
+          // Off `band` alone, so the closure outlives a step of the drag.
+          const column = band.bars[i];
+          return column ? spoken(column, band.lat, t) : "";
+        }}
         onValueChange={(v) => go(typeof v === "number" ? v : (v[0] ?? index))}
       >
         {/* Control, columns and track share one grid cell: the track has to

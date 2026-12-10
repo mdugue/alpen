@@ -2,18 +2,13 @@
 
 import {
   PopoverContent as PopoverContentPrimitive,
-  PopoverDescription as PopoverDescriptionPrimitive,
   Popover as PopoverPrimitive,
-  PopoverTitle as PopoverTitlePrimitive,
   PopoverTrigger as PopoverTriggerPrimitive,
 } from "@ui-sdk/react/popover";
 import { cn } from "cn";
 import * as React from "react";
 
-type Styled<T extends React.ElementType> = Omit<
-  React.ComponentProps<T>,
-  "className"
-> & { className?: string };
+import type { Styled } from "@/components/ui/styled";
 
 function Popover(props: React.ComponentProps<typeof PopoverPrimitive>) {
   return <PopoverPrimitive {...props} />;
@@ -48,45 +43,4 @@ function PopoverContent({
   );
 }
 
-function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="popover-header"
-      className={cn("flex flex-col gap-1 text-xs", className)}
-      {...props}
-    />
-  );
-}
-
-function PopoverTitle({
-  className,
-  ...props
-}: Styled<typeof PopoverTitlePrimitive>) {
-  return (
-    <PopoverTitlePrimitive
-      className={cn("text-sm font-medium", className)}
-      {...props}
-    />
-  );
-}
-
-function PopoverDescription({
-  className,
-  ...props
-}: Styled<typeof PopoverDescriptionPrimitive>) {
-  return (
-    <PopoverDescriptionPrimitive
-      className={cn("text-muted-foreground", className)}
-      {...props}
-    />
-  );
-}
-
-export {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-};
+export { Popover, PopoverContent, PopoverTrigger };

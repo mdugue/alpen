@@ -10,13 +10,25 @@ import {
 import { cn } from "cn";
 import type * as React from "react";
 
-type Styled<T extends React.ElementType> = Omit<
-  React.ComponentProps<T>,
-  "className"
-> & { className?: string };
+import type { Styled } from "@/components/ui/styled";
 
-function Drawer(props: React.ComponentProps<typeof DrawerPrimitive>) {
-  return <DrawerPrimitive {...props} />;
+/**
+ * `nested`: this drawer is opened by state inside another one's content and
+ * should stack on it. UI SDK finds the drawer behind through the trigger's
+ * place in the DOM, and a drawer opened by state has no trigger – so a hidden
+ * one, rendered where this root stands, tells it.
+ */
+function Drawer({
+  nested = false,
+  children,
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive> & { nested?: boolean }) {
+  return (
+    <DrawerPrimitive {...props}>
+      {nested && <DrawerTrigger aria-hidden className="hidden" tabIndex={-1} />}
+      {children}
+    </DrawerPrimitive>
+  );
 }
 
 /**
@@ -71,4 +83,4 @@ function DrawerTitle({
   );
 }
 
-export { Drawer, DrawerContent, DrawerHandle, DrawerTitle, DrawerTrigger };
+export { Drawer, DrawerContent, DrawerHandle, DrawerTitle };

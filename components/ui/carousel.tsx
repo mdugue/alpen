@@ -10,14 +10,9 @@ import {
 } from "@ui-sdk/react/carousel";
 import { cn } from "cn";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import type * as React from "react";
 
 import { Button } from "@/components/ui/button";
-
-type Styled<T extends React.ElementType> = Omit<
-  React.ComponentProps<T>,
-  "className"
-> & { className?: string };
+import type { Styled } from "@/components/ui/styled";
 
 function Carousel({ className, ...props }: Styled<typeof CarouselPrimitive>) {
   return <CarouselPrimitive className={cn("relative", className)} {...props} />;

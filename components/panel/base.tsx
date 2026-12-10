@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@ui-sdk/react/button";
-
 import { useT } from "@/components/i18n";
 import { pointerProps } from "@/components/panel/actions";
 import type { PanelActions } from "@/components/panel/actions";
@@ -10,6 +8,7 @@ import { VerdictBox } from "@/components/panel/verdict-box";
 import { Rating } from "@/components/rating";
 import { SeasonStrip } from "@/components/season-strip";
 import { StatusDot } from "@/components/status-badge";
+import { BareButton } from "@/components/ui/button";
 import type { Selection } from "@/lib/app-state";
 import type { Bases, BaseVerdict, DerivedVerdict } from "@/lib/destination";
 import type { DerivedText } from "@/lib/detail-model";
@@ -120,7 +119,7 @@ export const RoadRow = ({
   const { fmtUnit } = useT();
   return (
     <li>
-      <Button {...rowButton({ kind: "pass", slug: pass.slug }, pointing)}>
+      <BareButton {...rowButton({ kind: "pass", slug: pass.slug }, pointing)}>
         <StatusDot status={status} />
         <span className="min-w-0">
           <span className="block truncate text-xs font-medium">
@@ -140,7 +139,7 @@ export const RoadRow = ({
           )}
           <SeasonStrip cells={season} current={period} className="w-16" />
         </span>
-      </Button>
+      </BareButton>
     </li>
   );
 };
@@ -154,7 +153,7 @@ const TownRow = ({ r, pointing }: { r: ReachedTown; pointing: Pointing }) => {
   const { t, fmt, fmtUnit } = useT();
   return (
     <li>
-      <Button {...rowButton({ kind: "town", slug: r.town.slug }, pointing)}>
+      <BareButton {...rowButton({ kind: "town", slug: r.town.slug }, pointing)}>
         <span className="bg-town size-2.5 shrink-0 rounded-full" aria-hidden />
         <span className="min-w-0">
           <span className="block truncate text-xs font-medium">
@@ -173,7 +172,7 @@ const TownRow = ({ r, pointing }: { r: ReachedTown; pointing: Pointing }) => {
         <span className="text-muted-foreground text-2xs tabular-nums">
           {fmtUnit(r.km, "km")}
         </span>
-      </Button>
+      </BareButton>
     </li>
   );
 };

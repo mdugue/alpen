@@ -30,6 +30,8 @@ export const startAgentBridge = () => {
   if (started) return;
   started = true;
   const agent = createAgent({ allow });
+  // Asked twice on purpose: `registerTools` wants an `allow` of its own for
+  // the agent we did not write, and the docs ask every one to check `confirm`.
   registerTools(agent, { allow });
   (window as unknown as { __alpenAgent?: typeof agent }).__alpenAgent = agent;
 };

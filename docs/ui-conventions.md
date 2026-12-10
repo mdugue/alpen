@@ -69,7 +69,8 @@ words which regions suit early October.
 
 It only sees parts. A bare `<button>`, a router link or a `div` with
 `role="slider"` is invisible to it, which is why the season band is a UI SDK
-`Slider` and a list row's main press is UI SDK's bare `Button`. So: a new
+`Slider` and a list row's main press is `BareButton` – the part without the
+look, from `components/ui/button.tsx`. So: a new
 control is a part, and it has a name – `aria-label`, a `FieldLabel`, or its
 text. Everything the explorer offers is undone in one press, so the bridge
 lets every step run except one on a control marked `data-agent-confirm`,
@@ -261,9 +262,9 @@ stacks the two – the one behind carries `data-nested-open` and a
 `--drawer-stack` that grows while the front one opens; it scales back and dims
 with that value and, on the attribute, moves to just above the one in front
 (`--front-offset`, from the `front` snap the shell hands it) – which is exactly what going back to the list means. Our
-drawers are opened by the state, not by a trigger, so the detail renders a
-hidden `DrawerTrigger` inside the list's sheet: without it the library has
-nothing to find the parent by, and the two simply overlap. A detail opened from
+drawers are opened by the state, not by a trigger, so the detail's `Drawer`
+takes `nested` and renders a hidden trigger inside the list's sheet: without
+it the library has nothing to find the parent by, and the two simply overlap. A detail opened from
 the map must not claim that, because there is nothing behind it, so the same
 `detailSheet` element is rendered under one of two parents, decided at the tap
 (`sheet.detail.nested`, set by the `select` case of `reduce`) and then left
