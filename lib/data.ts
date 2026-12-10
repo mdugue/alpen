@@ -4,9 +4,11 @@ import path from "node:path";
 
 import destinationsJson from "@/data/destinations.json";
 import climateJson from "@/data/generated/climate.json";
+import driveJson from "@/data/generated/drive-times.json";
 import openingsJson from "@/data/generated/openings.json";
 import photosJson from "@/data/generated/photos.json";
 import profilesJson from "@/data/generated/profiles.json";
+import roadClassesJson from "@/data/generated/road-classes.json";
 import routesJson from "@/data/generated/routes.json";
 import destinationsEn from "@/data/i18n/en/destinations.json";
 import passesEn from "@/data/i18n/en/passes.json";
@@ -22,6 +24,7 @@ import { membersOf } from "@/lib/destination";
 import type { DestinationMembers } from "@/lib/destination";
 import { DETAIL_ASSET_DIR, detailAssets } from "@/lib/detail-assets";
 import type { DetailAssets } from "@/lib/detail-assets";
+import { DRIVE_FILES, driveAssets } from "@/lib/drive-assets";
 import { DEFAULT_LANG } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { MAP_ASSET_DIR, mapAssets } from "@/lib/map-assets";
@@ -89,6 +92,9 @@ const towns: Town[] = S.Towns.parse(townsJson);
 const destinations: Destination[] = S.Destinations.parse(destinationsJson);
 const routes: Record<string, RouteGeometry> = S.Routes.parse(routesJson);
 const climate: Record<string, ClimateYear> = S.Climate.parse(climateJson);
+/** What OSM classes the road under each ascent as (plan 37), for the detail files. */
+const roadClasses = S.RoadClassesFile.parse(roadClassesJson);
+
 /**
  * The opening days of past years, summarised once (`lib/openings.ts`): 24
  * shares and three days each way per pass, which is what the heuristic and
@@ -209,6 +215,20 @@ const getMapAssets = (): MapAssets => {
   return assets;
 };
 
+/**
+ * One URL per origin for its drive times (`lib/drive-assets.ts`); the file is
+ * asked for once a visitor chooses where they start.
+ */
+const getDriveFiles = (): Record<string, string> => {
+  const { files, urls } = driveAssets(S.DriveTimes.parse(driveJson));
+  assertWritten(
+    DRIVE_FILES.dir,
+    files.map((f) => f.name),
+    "build-detail-assets.ts",
+  );
+  return urls;
+};
+
 /** Tours within reach of each pass, tour start and town, see `lib/nearby.ts`. */
 const getNearbyTours = (): NearbyTours =>
   nearbyTours(passes, tours, towns, routes);
@@ -248,6 +268,7 @@ const getDetailAssets = (lang: Lang): DetailAssets => {
     profilesWithCoords(profiles, routes),
     photos,
     localizePortraits(portraits, portraitTranslations, lang),
+    roadClasses,
   );
   assertWritten(
     DETAIL_ASSET_DIR,
@@ -419,6 +440,7 @@ export const getPageData = (lang: Lang): PageWire => {
     destinationMembers: getDestinationMembers(),
     destinations: lists.destinations,
     detail: getDetailAssets(lang),
+    driveFiles: getDriveFiles(),
     nearbyTours: getNearbyTours(),
     openings,
     passes: lists.passes,

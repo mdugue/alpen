@@ -17,6 +17,8 @@ import {
   ALL_TOUR_TYPES,
   ALL_TYPES,
   BEAUTY_OPTIONS,
+  DRIVE_NONE,
+  DRIVE_OPTIONS,
   ELEVATION_OPTIONS,
   FAME_OPTIONS,
   HEAT_OPTIONS,
@@ -29,6 +31,7 @@ import {
   WET_OPTIONS,
 } from "@/lib/app-state";
 import type { Filters } from "@/lib/app-state";
+import { ORIGINS, originName } from "@/lib/drive";
 import { difficultyLabel } from "@/lib/filter-summary";
 import type { CriterionId } from "@/lib/filter-summary";
 import { fill } from "@/lib/i18n/fill";
@@ -36,6 +39,7 @@ import { periodLabel } from "@/lib/period";
 import { CLASSIC_FAME, rangeRows, ROAD_TAGS } from "@/lib/regions";
 import type { RangeName } from "@/lib/regions";
 import type { RoadTag, RoadType, Status, Surface } from "@/lib/types";
+import { useStored } from "@/lib/use-stored";
 import { cn } from "@/lib/utils";
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -80,6 +84,7 @@ export const CriterionEditor = ({
   const { t } = useT();
   const words = t.vocab;
   const label = t.sidebar.filters;
+  const [, setHomeOrigin] = useStored("homeOrigin");
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }));
 
@@ -112,6 +117,50 @@ export const CriterionEditor = ({
               ))}
             </ChipGroup>
           ))}
+        </>
+      );
+    }
+    case "drive": {
+      // Where from first: the hours mean nothing without it. A city chip
+      // filters nothing by itself, so it carries no count; the hours below
+      // do the filtering, and each says what it would leave. The city is
+      // also remembered as home – here, where the visitor chose it, and not
+      // from the state, which a shared link's origin reaches too.
+      return (
+        <>
+          <ChipGroup id="f-drive-from" label={label.driveFrom}>
+            {ORIGINS.map((o) => {
+              const name = originName(o, t.lang);
+              return (
+                <FilterChip
+                  key={o.slug}
+                  label={name}
+                  pressed={filters.origin === o.slug}
+                  onPressedChange={(on) => {
+                    if (on) setHomeOrigin(o.slug);
+                    setFilters((f) => ({
+                      ...f,
+                      maxDrive: on ? f.maxDrive : DRIVE_NONE,
+                      origin: on ? o.slug : "",
+                    }));
+                  }}
+                >
+                  {name}
+                </FilterChip>
+              );
+            })}
+          </ChipGroup>
+          {filters.origin && (
+            <ThresholdChips
+              id="f-drive"
+              label={label.drive}
+              options={DRIVE_OPTIONS}
+              count={(v) => countWith({ maxDrive: v })}
+              value={filters.maxDrive}
+              onChange={(v) => set("maxDrive", v)}
+            />
+          )}
+          <p className="text-muted-foreground text-xs">{label.driveHint}</p>
         </>
       );
     }

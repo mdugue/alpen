@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { DETAIL_FILES } from "./lib/detail-assets";
+import { DRIVE_FILES } from "./lib/drive-assets";
 import { MAP_FILES } from "./lib/map-assets";
 
 const nextConfig: NextConfig = {
@@ -19,16 +20,20 @@ const nextConfig: NextConfig = {
   },
 
   // What the browser fetches instead of getting it as props – the route
-  // geometry (scripts/build-map-assets.ts) and the per-entity detail files
-  // (scripts/build-detail-assets.ts) – carries a content hash in its name, so
-  // it may be cached for good. Without these rules Vercel serves public/ with
+  // geometry (scripts/build-map-assets.ts), the per-entity detail files and
+  // the drive times per origin (both scripts/build-detail-assets.ts) –
+  // carries a content hash in its name, so it may be cached for good. Without these rules Vercel serves public/ with
   // max-age=0 and revalidates on every visit. The rules come from the modules
   // that write and prune those names (`lib/derived-file.ts`), so the promise
   // cannot outgrow what it is made about: anything else under those
   // directories keeps the default and stays updatable.
   headers: () =>
     Promise.resolve(
-      [MAP_FILES.cachePattern, DETAIL_FILES.cachePattern].map((source) => ({
+      [
+        MAP_FILES.cachePattern,
+        DETAIL_FILES.cachePattern,
+        DRIVE_FILES.cachePattern,
+      ].map((source) => ({
         headers: [
           {
             key: "Cache-Control",

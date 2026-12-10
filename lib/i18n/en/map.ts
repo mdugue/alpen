@@ -25,6 +25,7 @@ export const map = {
     name: {
       beauty: "Beauty",
       difficulty: "Difficulty",
+      drive: "Drive",
       elevation: "Elevation",
       fame: "Fame",
       favorites: "Favourites only",

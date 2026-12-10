@@ -154,6 +154,17 @@ export const panel = {
     townsTitle: "Orte als Standort",
     travelTitle: "Mehrtägig und Anreise",
   },
+  /**
+   * The drive from the origin the visitor chose (plan 36): measured on the
+   * car graph without traffic, and the line says so.
+   */
+  drive: {
+    hours: "{h} h {m} min",
+    hoursOnly: "{h} h",
+    line: "Ab {origin} etwa {time} mit dem Auto (abgeleitet, ohne Stau)",
+    minutes: "{m} min",
+    noRoad: "Ab {origin} nicht mit dem Auto erreichbar",
+  },
   /** The outbound link buttons. */
   external: {
     newTab: " (öffnet in neuem Tab)",
@@ -192,7 +203,20 @@ export const panel = {
     beauty: "Schönheit",
     difficulty: "Schwierigkeit",
     fame: "Bekanntheit",
-    info: "Redaktionelle Einschätzung auf einer Skala von 1 bis 5, keine gemessenen Werte.",
+    info: "Redaktionelle Einschätzung auf einer Skala von 1 bis 5, keine gemessenen Werte. Daneben steht, wo es Daten gibt, was sie sagen: bei der Schwierigkeit eine aus dem Höhenprofil der schwersten Seite abgeleitete Stufe (Fiets-Index), beim Verkehr, welche Art Straße OpenStreetMap darin sieht. Beides kann aus gutem Grund von der Einschätzung abweichen.",
+    /** The derived value beside an editorial one (plan 37). */
+    measured: {
+      difficulty: "abgeleitet {level} · Fiets-Index {fiets}",
+      /** The kind of road it mostly runs on, by `RoadWord` (lib/measured.ts). */
+      road: {
+        minor: "kleine Straße",
+        primary: "Hauptstraße",
+        secondary: "Landstraße",
+        tertiary: "Nebenstraße",
+        trunk: "Fernstraße",
+      },
+      traffic: "laut OSM meist {road}",
+    },
     title: "Bewertung",
     traffic: "Verkehr",
     /** The word beside the traffic dots, by value 1–5; index 0 is unused. */

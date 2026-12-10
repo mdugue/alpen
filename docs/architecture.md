@@ -81,14 +81,14 @@ flowchart LR
 
 ### The four adapters, the server's one call, and the four hooks beside them
 
-| Adapter                                                      | World                                                                                                 |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `lib/hash-adapter.ts` (`useHashAdapter`, `cameraIntent`)     | the address bar: path and hash in as `load`, the selection out as `router.push`, the rest as the hash |
-| `lib/use-stored.ts` (`useStorageAdapter`, `readStoredState`) | `localStorage` and `sessionStorage`, behind `STORAGE`                                                 |
-| `components/map/apply-scene.ts`, `apply-camera.ts`           | MapLibre: the scene's difference, the camera's commands                                               |
-| `lib/use-fetch.ts` (through `lib/detail-state.ts`)           | `fetch`, as the three answers a request can give                                                      |
-| `lib/weather.ts` (`forecast`), server-only                   | Open-Meteo, the forecast, inside its cache with the quota and the cooldown                            |
-| `lib/closures.ts` (`liveClosures`), server-only              | alpen-paesse.ch, the Swiss passes' state today: one page for all of them, cached for half an hour     |
+| Adapter                                                                                            | World                                                                                                 |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `lib/hash-adapter.ts` (`useHashAdapter`, `cameraIntent`)                                           | the address bar: path and hash in as `load`, the selection out as `router.push`, the rest as the hash |
+| `lib/use-stored.ts` (`useStorageAdapter`, `readStoredState`)                                       | `localStorage` and `sessionStorage`, behind `STORAGE`                                                 |
+| `components/map/apply-scene.ts`, `apply-camera.ts`                                                 | MapLibre: the scene's difference, the camera's commands                                               |
+| `lib/use-fetch.ts` (through `lib/detail-state.ts`, and the drive row in `components/explorer.tsx`) | `fetch`, as the three answers a request can give                                                      |
+| `lib/weather.ts` (`forecast`), server-only                                                         | Open-Meteo, the forecast, inside its cache with the quota and the cooldown                            |
+| `lib/closures.ts` (`liveClosures`), server-only                                                    | alpen-paesse.ch, the Swiss passes' state today: one page for all of them, cached for half an hour     |
 
 Four more hooks touch the platform and are on the same allow-list, because
 they read it rather than decide anything with it: `lib/use-media-query.ts`
@@ -175,6 +175,16 @@ prop, and that is the line: the climate series is 42 KB gzipped and
 `buildPassRows`/`facetCount` read it on every keystroke, so a late arrival
 would mean a filter counting wrong for a moment (see
 ["A filter is a chip, and no chip lies"](./ui-conventions.md#a-filter-is-a-chip-and-no-chip-lies)).
+
+The drive times (plan 36) follow the same line from the other side. The
+lists read them on every keystroke once the drive chip is set, which would
+make them a prop – but forty origins of ~950 times each would ride on every
+prerendered route for a chip most visits never press, and a visitor reads
+only one origin's row. So `build-detail-assets` also writes one
+content-hashed file per origin into `public/drive` (`lib/drive-assets.ts`),
+the page carries the forty URLs, and the explorer fetches the one chosen
+(`useFetch`). While it is on its way the chip filters nothing: a list that
+empties for the time a 25 KB file takes says something false.
 
 ### What stays a prop travels packed, because every page carries it
 

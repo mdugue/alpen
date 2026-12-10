@@ -37,6 +37,7 @@ export const map = {
     name: {
       beauty: "Schönheit",
       difficulty: "Schwierigkeit",
+      drive: "Anreise",
       elevation: "Höhe",
       fame: "Bekanntheit",
       favorites: "Nur Gemerkte",

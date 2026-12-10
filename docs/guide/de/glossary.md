@@ -13,6 +13,9 @@ Seiten vorkommen – von „abgeleitet“ bis „zugeschneit“.
   abzweigt, etwa die Edelweißspitze von der Großglockner Hochalpenstraße. Sie
   ist ein eigener Eintrag mit eigenem Profil ab dem Abzweig; die
   Hauptstraße verlinkt ihre Abstecher unter den Auffahrten.
+- **Anreise** – die Fahrzeit mit dem Auto von einer der 40 Startstädte,
+  abgeleitet aus dem Straßennetz von OpenRouteService, ohne Stau. Der Filter
+  „Anreise“ lässt nur, was in so vielen Stunden erreichbar ist.
 - **Auffahrt** – ein klassischer Anstieg zu einer Straße, von einem Startort
   im Tal bis zum Passpunkt. Ein Pass hat meist zwei oder mehr Auffahrten,
   jede mit eigenem Straßenverlauf und Höhenprofil.
@@ -51,6 +54,13 @@ Seiten vorkommen – von „abgeleitet“ bis „zugeschneit“.
   25 km, ERA5-Land von rund 11 km. Zusammen mit dem Wettermodell ECMWF IFS
   (9 km, ab 2017) bilden sie das Standardmodell des Open-Meteo-Archivs, aus
   dem die Klimareihe jedes Passes stammt.
+
+## F
+
+- **Fiets-Index** – ein Maß für die Härte eines Anstiegs aus Höhenmetern,
+  Länge und Gipfelhöhe, benannt nach der niederländischen Radzeitschrift.
+  Die App zeigt ihn neben der redaktionellen Schwierigkeit, als abgeleiteten
+  Wert.
 
 ## G
 

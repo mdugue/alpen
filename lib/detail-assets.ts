@@ -6,6 +6,7 @@ import type {
   Photos,
   Portraits,
   ProfileWithCoords,
+  RoadClasses,
   Tour,
   Town,
 } from "@/lib/types";
@@ -17,6 +18,8 @@ import type {
 // derivation both hash sides share lives in `lib/profile.ts` (it reaches
 // `lib/geo.ts`) and not in this file.
 import { canonicalJson, derivedDir } from "./derived-file";
+import { roadKind } from "./measured";
+import type { RoadWord } from "./measured";
 import { ascentKey, entityKey } from "./route-key";
 
 /**
@@ -64,6 +67,12 @@ export interface DetailData {
    * third of what the page carries otherwise.
    */
   portrait?: PassPortrait;
+  /**
+   * The kind of road OSM takes the pass for (plan 37, `roadKind`), worked out
+   * here from `road-classes.json` so the file carries one word, not the
+   * counts behind it.
+   */
+  roadKind?: RoadWord;
 }
 
 /** What the page knows about one entity's detail file before fetching it. */
@@ -152,6 +161,7 @@ export const detailAssets = (
   profiles: Record<string, ProfileWithCoords>,
   photos: Photos,
   portraits: Portraits,
+  roadClasses: Partial<Record<string, { classes: RoadClasses }>>,
 ): { files: DetailFile[]; assets: DetailAssets } => {
   const files: DetailFile[] = [];
   const assets: DetailAssets = {};
@@ -175,10 +185,12 @@ export const detailAssets = (
       if (profile) own[key] = profile;
     }
     const portrait = portraits[pass.slug];
+    const kind = roadKind(pass, roadClasses);
     add("pass", pass.slug, {
       photos: photos[entityKey("pass", pass.slug)] ?? [],
       ...(portrait ? { portrait } : {}),
       ...(Object.keys(own).length ? { profiles: own } : {}),
+      ...(kind ? { roadKind: kind } : {}),
     });
   }
   for (const tour of tours)

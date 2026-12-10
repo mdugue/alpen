@@ -126,6 +126,13 @@ export const panel = {
     townsTitle: "Towns to stay in",
     travelTitle: "Multi-day and getting there",
   },
+  drive: {
+    hours: "{h} h {m} min",
+    hoursOnly: "{h} h",
+    line: "About {time} by car from {origin} (derived, without traffic)",
+    minutes: "{m} min",
+    noRoad: "No road from {origin}",
+  },
   external: {
     newTab: " (opens in a new tab)",
   },
@@ -159,7 +166,20 @@ export const panel = {
     beauty: "Beauty",
     difficulty: "Difficulty",
     fame: "Fame",
-    info: "Editorial judgement on a scale of 1 to 5, not measured values.",
+    info: "Editorial judgement on a scale of 1 to 5, not measured values. Where there is data, what it says stands beside it: for the difficulty a level derived from the profile of the hardest side (Fiets index), for the traffic the kind of road OpenStreetMap takes it for. Either may differ from the judgement for good reason.",
+    /** The derived value beside an editorial one (plan 37). */
+    measured: {
+      difficulty: "derived {level} · Fiets index {fiets}",
+      /** The kind of road it mostly runs on, by `RoadWord` (lib/measured.ts). */
+      road: {
+        minor: "lane",
+        primary: "main road",
+        secondary: "secondary road",
+        tertiary: "minor road",
+        trunk: "trunk road",
+      },
+      traffic: "mostly a {road} in OSM",
+    },
     title: "Rating",
     traffic: "Traffic",
     trafficLevel: [

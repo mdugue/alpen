@@ -33,6 +33,11 @@ export const sidebar = {
   filters: {
     beauty: "Beauty, 5 is the most beautiful",
     difficulty: "Difficulty",
+    /** The drive chips: where from, and how long by car. */
+    drive: "Drive time by car (derived, without traffic)",
+    driveFrom: "From",
+    driveHint:
+      "Measured on the OpenRouteService road network, without traffic or breaks; ferries count. To the foot of the nearest climb, the start of the loop, the town.",
     elevation: "Elevation of the summit",
     fame: "Fame, {n} and up a classic",
     favoritesOnly: "Favourites only",

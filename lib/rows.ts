@@ -2,6 +2,7 @@ import { ALL_RANGES, HEAT_NONE, RATING_MIN, WET_NONE } from "@/lib/app-state";
 import type { EntityKind, Filters, ListTab, PassSort } from "@/lib/app-state";
 import { areaScore, areaText, areaVerdict } from "@/lib/destination";
 import type { DerivedVerdict, DestinationMembers } from "@/lib/destination";
+import { withinDrive } from "@/lib/drive";
 import type { Messages } from "@/lib/i18n";
 import { periodIndex, PERIODS } from "@/lib/period";
 import { rangeOf } from "@/lib/regions";
@@ -34,6 +35,7 @@ import type {
 } from "@/lib/status";
 import type {
   Destination,
+  DriveRow,
   Pass,
   Period,
   Status,
@@ -42,7 +44,7 @@ import type {
 } from "@/lib/types";
 
 /*
- * One filtered list per entity kind. Search, the favourites toggle and the
+ * One filtered list per entity kind. Search, the favourites toggle, the drive and the
  * range apply to all four; the status filter and the road criteria to the
  * roads and, through their roads, to the loops; an area is judged on all of
  * its roads and a town on none. Map visibility (hidden loops, towns on/off) is
@@ -61,18 +63,31 @@ export interface ListInputs {
   signals: Signals;
   isFavorite: (kind: EntityKind, slug: string) => boolean;
   w: Messages;
+  /**
+   * The drive times from the chosen origin (`lib/drive.ts`), `null` while
+   * none is chosen or its file is still on its way – the drive chip then
+   * lets everything through rather than empty the lists for a second.
+   */
+  drive?: DriveRow | null;
 }
 
 interface Query {
   matches: (haystack: string) => boolean;
   favoritesOnly: boolean;
   isFavorite: ListInputs["isFavorite"];
+  /** Whether the drive chip lets this entity through (`withinDrive`). */
+  /** Whether an entity passes the drive chip (`withinDrive`). */
+  drives: (kind: EntityKind, slug: string) => boolean;
   w: Messages;
 }
 
-const query = (filters: Filters, { isFavorite, w }: ListInputs): Query => {
+const query = (
+  filters: Filters,
+  { isFavorite, w, drive = null }: ListInputs,
+): Query => {
   const q = filters.query.trim();
   return {
+    drives: (kind, slug) => withinDrive(drive, filters.maxDrive, kind, slug),
     favoritesOnly: filters.favoritesOnly,
     isFavorite,
     matches: q ? matcher(q) : () => true,
@@ -147,6 +162,7 @@ const passMatches = (
   // reaches a tour.
   if (!filters.tags.every((t) => pass.tags?.includes(t))) return false;
   if (q.favoritesOnly && !q.isFavorite("pass", pass.slug)) return false;
+  if (!q.drives("pass", pass.slug)) return false;
   return q.matches(passHaystack(pass, q.w));
 };
 
@@ -164,6 +180,7 @@ const tourMatches = (
   if (!filters.tourTypes.includes(tour.type)) return false;
   // "Termin im Zeitraum": the event day, not the roads, answers it.
   if (filters.onDate && tour.when !== filters.period) return false;
+  if (!q.drives("tour", tour.slug)) return false;
   const own = tour.passes
     .map((s) => passes.get(s))
     .filter((p) => p !== undefined);
@@ -413,7 +430,7 @@ export interface TownRow {
 }
 
 /**
- * Towns know one criterion: the range, through the nearest road in their reach
+ * Towns know two criteria: the drive, and the range through the nearest road in their reach
  * (`townRanges`, computed on the server). A town far from every road has no
  * range: it is listed while no range is asked for, and it drops out once one
  * is – "the Jura's towns" cannot include a town no Jura road is near.
@@ -433,6 +450,7 @@ export const buildTownRows = (
     if (q.favoritesOnly && !favorite) continue;
     const range = townRanges[town.slug];
     if (!inRanges(filters, range)) continue;
+    if (!q.drives("town", town.slug)) continue;
     if (!q.matches(townHaystack(town, range, inputs.w))) continue;
     rows.push({ areas: townAreas[town.slug] ?? [], favorite, range, town });
   }
@@ -460,7 +478,7 @@ export interface DestinationRow {
 
 /**
  * The destinations, ranked by what is rideable in the chosen half-month.
- * Only search, favourites and the range reach them: the road criteria describe
+ * Only search, favourites, the range and the drive reach them: the road criteria describe
  * one road, and an area is judged on all of its roads, filtered or not – a
  * planner asking for "ab 2.500 m" still wants to know what else the area
  * holds. The status filter is left out for the same reason the season band
@@ -484,6 +502,7 @@ export const buildDestinationRows = (
     if (!own) continue;
     const range = rangeOfRoads(own.passes, passes);
     if (!inRanges(filters, range)) continue;
+    if (!q.drives("destination", destination.slug)) continue;
     const baseTowns = destination.baseTowns
       .map((slug) => towns.get(slug))
       .filter((t) => t !== undefined);

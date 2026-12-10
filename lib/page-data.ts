@@ -44,6 +44,8 @@ export interface PageData {
   townRanges: Partial<Record<string, RangeName>>;
   /** One URL per entity for its profiles and photos; see `lib/detail-assets.ts`. */
   detail: DetailAssets;
+  /** One URL per origin for its drive times; see `lib/drive-assets.ts`. */
+  driveFiles: Record<string, string>;
   climate: Record<string, ClimateYear>;
   /**
    * What the canton's opening days of past years say, per pass that has a

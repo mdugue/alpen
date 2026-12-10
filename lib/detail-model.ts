@@ -8,10 +8,12 @@ import {
   destinationsOfTown,
 } from "@/lib/destination";
 import type { Bases, BaseVerdict, DerivedVerdict } from "@/lib/destination";
-import { portraitOf } from "@/lib/detail-state";
+import { portraitOf, profilesOf, roadKindOf } from "@/lib/detail-state";
 import type { DetailState } from "@/lib/detail-state";
+import { driveText } from "@/lib/drive";
 import { fill, surfaceWord } from "@/lib/i18n";
 import type { Messages } from "@/lib/i18n";
+import { measuredDifficulty } from "@/lib/measured";
 import type { PageBundle } from "@/lib/page-data";
 import { periodIndex, periodLabel } from "@/lib/period";
 import { crossingOf } from "@/lib/portrait";
@@ -38,6 +40,7 @@ import type {
   ClimateBucket,
   ClimateYear,
   Destination,
+  DriveRow,
   LatLon,
   Pass,
   PassPortrait,
@@ -131,6 +134,8 @@ export interface Verdict {
 
 interface Common {
   period: Period;
+  /** How far by car from the visitor's origin (`driveText`); `null` without one. */
+  drive: string | null;
   /** What the pointer is over, anywhere on screen; every name here lights a mark. */
   hovered: Selection | null;
   kicker: string;
@@ -172,6 +177,16 @@ export interface PassModel extends Reaching {
      * heading.
      */
     shape: string | null;
+    /**
+     * What the data says beside two editorial scales (plan 37):
+     * "abgeleitet 4 · Fiets-Index 9,8" from the profiles, and for the
+     * traffic only what OSM reads – "laut OSM meist Landstraße" – because a
+     * level derived from the road class agrees too rarely with the
+     * editorial one to stand on the scale (`bun run analyze:scales`). Null
+     * before the detail file has arrived and where there is nothing to
+     * measure.
+     */
+    measured: { difficulty: string | null; traffic: string | null };
   };
   /** The climate series and the bucket of the chosen half-month. */
   climate: ClimateYear | undefined;
@@ -257,6 +272,8 @@ export interface DetailInput {
   period: Period;
   hovered: Selection | null;
   detail: DetailState;
+  /** The drive times from the visitor's origin (`lib/drive.ts`), when one is chosen and loaded. */
+  drive?: { row: DriveRow | null; origin: string };
   /** The page's words: every sentence of the model is in them. */
   w: Messages;
 }
@@ -302,7 +319,26 @@ const derivedText = (
   text,
 });
 
-/** The crossing sentence, with each side named by its label. */
+/** The measured scales of one road, as the rating block shows them (plan 37). */
+const measuredText = (
+  pass: Pass,
+  detail: DetailState,
+  w: Messages,
+): PassModel["sentences"]["measured"] => {
+  const say = w.panel.rating.measured;
+  const difficulty = measuredDifficulty(pass, profilesOf(detail));
+  const road = roadKindOf(detail);
+  return {
+    difficulty:
+      difficulty &&
+      fill(say.difficulty, {
+        fiets: fmt(difficulty.fiets, 1, w.lang),
+        level: difficulty.level,
+      }),
+    traffic: road && fill(say.traffic, { road: say.road[road] }),
+  };
+};
+
 /** The line over the ascents for a road whose top is not a saddle (`sentences.shape`). */
 const shapeText = (pass: Pass, w: Messages): string | null => {
   if (pass.type === "climb") return w.panel.ascents.climb;
@@ -312,6 +348,7 @@ const shapeText = (pass: Pass, w: Messages): string | null => {
     : w.panel.ascents.branch;
 };
 
+/** The crossing sentence, with each side named by its label. */
 const crossingText = (
   pass: Pass,
   portrait: PassPortrait | null,
@@ -341,6 +378,15 @@ export const detailModel = (
   const { period, w } = state;
   const common = {
     detail: state.detail,
+    drive: state.drive
+      ? driveText(
+          state.drive.row,
+          state.drive.origin,
+          selection.kind,
+          selection.slug,
+          w,
+        )
+      : null,
     hovered: state.hovered,
     period,
   };
@@ -397,6 +443,7 @@ export const detailModel = (
       sentences: {
         climate: bucket ? climateText(pass, bucket, signals, period, w) : null,
         crossing: crossingText(pass, portrait, w),
+        measured: measuredText(pass, state.detail, w),
         note: pass.note,
         season: seasonText(pass, signals.opening, w),
         shape: shapeText(pass, w),

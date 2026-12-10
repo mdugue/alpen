@@ -89,7 +89,10 @@ export type Options = readonly (readonly [value: number, label: OptionLabel])[];
  */
 export type OptionLabel =
   | { kind: "any" }
-  | { kind: "from" | "upTo" | "only" | "under" | "wetDays"; n: number }
+  | {
+      kind: "from" | "upTo" | "only" | "under" | "wetDays" | "hours";
+      n: number;
+    }
   | { kind: "elevationFrom"; m: number };
 
 export const TRAFFIC_OPTIONS = [
@@ -126,6 +129,22 @@ export const ELEVATION_OPTIONS = [
   [1500, { kind: "elevationFrom", m: 1500 }],
   [2000, { kind: "elevationFrom", m: 2000 }],
   [2500, { kind: "elevationFrom", m: 2500 }],
+] as const satisfies Options;
+/**
+ * The drive chip's choices, in hours by car from the chosen origin (plan 36,
+ * `lib/drive.ts`). Three hours is a weekend from Munich to the Dolomites'
+ * edge, ten a holiday from the Rhine to the Pyrenees; past that the question
+ * is the train. `DRIVE_NONE` = no filter.
+ */
+export const DRIVE_NONE = 0;
+export const DRIVE_OPTIONS = [
+  [DRIVE_NONE, { kind: "any" }],
+  [3, { kind: "hours", n: 3 }],
+  [4, { kind: "hours", n: 4 }],
+  [5, { kind: "hours", n: 5 }],
+  [6, { kind: "hours", n: 6 }],
+  [8, { kind: "hours", n: 8 }],
+  [10, { kind: "hours", n: 10 }],
 ] as const satisfies Options;
 /**
  * The raw summer signals, so the data that makes July queryable is not buried
@@ -305,6 +324,16 @@ export interface Filters {
    * can still sign up for – so the list is not five Stelvio Santinis deep.
    */
   pastEditions: boolean;
+  /**
+   * Where the drive starts – a slug of `data/origins.json`, "" for none – and
+   * how many hours by car it may take (`DRIVE_OPTIONS`, `DRIVE_NONE` = no
+   * filter). Reaches roads, loops, towns and areas alike: a place is in when
+   * its drive time (`lib/drive.ts`) is within the hours. The origin outlives
+   * "Standard" and the reset like the sort: it says where the visitor lives,
+   * not what they are looking for.
+   */
+  origin: string;
+  maxDrive: number;
   sort: PassSort;
   query: string;
   favoritesOnly: boolean;
@@ -317,6 +346,7 @@ export interface Filters {
 export const DEFAULT_FILTERS: Filters = {
   difficulty: [RATING_MIN, RATING_MAX],
   favoritesOnly: false,
+  maxDrive: DRIVE_NONE,
   maxTraffic: RATING_MAX,
   maxValleyTmax: HEAT_NONE,
   maxWetDays: WET_NONE,
@@ -328,6 +358,7 @@ export const DEFAULT_FILTERS: Filters = {
   // shadow (`Scene.ghosts`); a search looks past it (`fameFloor`).
   minFame: CLASSIC_FAME,
   onDate: false,
+  origin: "",
   pastEditions: false,
   period: 10,
   query: "",

@@ -45,6 +45,8 @@ export const vocab = {
     /** A window of levels; one level alone is `difficultyOne`. */
     difficulty: "Schwierigkeit {lo}–{hi}",
     difficultyOne: "Schwierigkeit {level}",
+    /** The drive token: "bis 4 h ab München". */
+    drive: "{option} ab {origin}",
     fame: "Bekanntheit {option}",
     favoritesOnly: "nur Gemerkte",
     traffic: "Verkehr {option}",
@@ -56,6 +58,7 @@ export const vocab = {
     any: "egal",
     elevationFrom: "ab {m} m",
     from: "ab {n}",
+    hours: "bis {n} h",
     only: "nur {n}",
     under: "unter {n} °C",
     upTo: "bis {n}",

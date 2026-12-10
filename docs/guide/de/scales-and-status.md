@@ -28,6 +28,27 @@ Bekanntheit ist nicht Schwierigkeit. Der Poggio und die Cipressa aus
 Mailand–Sanremo haben Bekanntheit 5 und Schwierigkeit 1. Maßstab für die
 Bekanntheit ist die Geschichte der großen Rundfahrten und Klassiker.
 
+### Daneben: was die Daten sagen
+
+Schwierigkeit und Verkehr lassen sich nachmessen, und das Panel zeigt neben
+der Einschätzung, was die Daten sagen:
+
+- **Schwierigkeit** aus dem Fiets-Index der schwersten Seite: Höhenmeter zum
+  Quadrat durch zehnmal die Strecke, plus ein Zuschlag für Gipfel über
+  1.000 m. Das ist das Maß, nach dem climbbybike Anstiege ordnet. Bei sechs
+  von zehn Straßen ergibt es dieselbe Stufe wie die Einschätzung, bei fast
+  allen übrigen eine daneben. Kurze, sehr steile Mauern wie die Mur de Huy
+  unterschätzt es, lange, hohe, sanfte Straßen wie den Bernina überschätzt es.
+  Diese Stufe trägt den Zusatz „abgeleitet“.
+- **Verkehr:** welche Art Straße OpenStreetMap darin sieht, etwa „laut OSM
+  meist Landstraße“. Eine Stufe rechnet die App daraus nicht: Die
+  Straßenklasse sagt, wofür eine Straße gebaut ist, nicht wie voll sie an
+  einem Julisonntag ist. Die Bonette ist eine französische Departementstraße
+  mit kaum Autos, die Großglockner-Hochalpenstraße eine Nebenstraße voller
+  Reisebusse. Die Zeile steht nur bei Straßen, die schon vermessen sind.
+
+Gefiltert wird weiter nach der Einschätzung.
+
 ## Art und Merkmale
 
 Auch die **Art** einer Straße und ihre **Merkmale** sind redaktionelle

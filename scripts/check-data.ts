@@ -27,6 +27,7 @@
  * what it fetched.
  */
 import { insideOf, isMember } from "../lib/destination";
+import { driveKeys } from "../lib/drive";
 import { haversine } from "../lib/geo";
 import { DE } from "../lib/i18n/dictionaries";
 import { measuredWindow, openingSummary } from "../lib/openings";
@@ -76,6 +77,7 @@ import { misquotedIn } from "./lib/quoted";
 import {
   checkRoadAscent,
   checkTour,
+  geometryHash,
   limitsJudged,
   suspectPoint,
   withProfile,
@@ -117,6 +119,9 @@ const [
   portraits,
   portraitsEn,
   openings,
+  origins,
+  drive,
+  roadClasses,
 ] = await Promise.all([
   load("passes.json"),
   load("tours.json"),
@@ -136,6 +141,9 @@ const [
   load("portraits.json"),
   load("i18n/en/portraits.json"),
   load("generated/openings.json"),
+  load("origins.json"),
+  load("generated/drive-times.json"),
+  load("generated/road-classes.json"),
 ]);
 
 for (const file of Object.keys(FILES) as DataFileName[]) {
@@ -861,6 +869,37 @@ if (passes && portraits) {
     ).length;
     if (sides) translationGaps.push(`portraits.sides ${sides}/${slugs.length}`);
   }
+}
+// The drive from home (plan 36): every origin a row, every row every road,
+// loop, town and area – a target added since the last `data:drive` would
+// pass the drive chip never, which reads as "too far" rather than "unknown".
+if (origins && drive && passes && tours && towns && destinations) {
+  const keys = driveKeys(passes, tours, towns, destinations);
+  for (const o of origins) {
+    const row = drive[o.slug];
+    const missing = row ? keys.filter((k) => !(k in row)).length : keys.length;
+    if (missing)
+      warnings.push(
+        `Anreise ab ${o.slug}: ${missing} Ziele ohne Fahrzeit (bun run data:drive)`,
+      );
+  }
+}
+// The road classes (plan 37) are keyed like the routes; a key whose route
+// is gone measures a road that no longer exists, and the panel would never
+// read it – an error, as for every other generated file.
+if (roadClasses && routes) {
+  const orphans = Object.keys(roadClasses).filter((k) => !routes[k]);
+  if (orphans.length)
+    errors.push(
+      `road-classes.json: ${orphans.length} Auffahrten ohne Route (${orphans.slice(0, 3).join(", ")} …) – bun run data:roadclass --refresh`,
+    );
+  const stale = Object.entries(roadClasses).filter(
+    ([k, e]) => routes[k] && e.route !== geometryHash(routes[k]),
+  ).length;
+  if (stale)
+    warnings.push(
+      `road-classes.json: ${stale} Auffahrten seit der Messung neu geroutet (bun run data:roadclass)`,
+    );
 }
 if (translationGaps.length)
   console.log(

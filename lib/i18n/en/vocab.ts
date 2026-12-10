@@ -38,6 +38,8 @@ export const vocab = {
     classics: "Classics",
     difficulty: "Difficulty {lo}–{hi}",
     difficultyOne: "Difficulty {level}",
+    /** The drive token: "up to 4 h from Munich". */
+    drive: "{option} from {origin}",
     fame: "Fame {option}",
     favoritesOnly: "favourites only",
     traffic: "Traffic {option}",
@@ -48,6 +50,7 @@ export const vocab = {
     any: "any",
     elevationFrom: "from {m} m",
     from: "from {n}",
+    hours: "up to {n} h",
     only: "only {n}",
     under: "under {n} °C",
     upTo: "up to {n}",

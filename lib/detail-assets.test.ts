@@ -57,7 +57,7 @@ const build = (
   ph = photos,
   po: Portraits = {},
 ): ReturnType<typeof detailAssets> =>
-  detailAssets([pass], [tour], [town], p, ph, po);
+  detailAssets([pass], [tour], [town], p, ph, po, {});
 
 const portraits = (intro: string): Portraits => ({
   testpass: {

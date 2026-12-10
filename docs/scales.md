@@ -21,10 +21,29 @@ crowd knows and nobody else is a 2, and a 3 needs a reason in the note
 the Cipressa are fame 5 with difficulty 1 – the scales dialog already says that
 fame is not difficulty, and those two are the proof.
 
-For anyone wanting to make this objective: `difficulty` could be computed from
-`profiles.json` (length, average gradient, maximum ramp, summit elevation),
-`traffic` approximately from the OSM road classes along the routed ascent. Both
-are listed in `docs/roadmap.md`.
+### Measured beside the editorial: difficulty and traffic
+
+Two scales can be checked against data, and the panel shows the check beside
+the editorial value, labelled "abgeleitet" (plan 37, `lib/measured.ts`):
+
+- **Difficulty** from the Fiets index of the hardest side, H²/(D·10) +
+  max(0, (T − 1000)/1000) over the net rise H, the distance D and the top T,
+  in metres. The cuts `FIETS_LEVELS = [1, 3, 6, 10.5]` were fitted to the
+  editorial scale: 63 % equal, 98 % at most one level apart. The index
+  cannot see a short wall (Mur de Huy: editorial 3, measured 1) and
+  rewards long, high, gentle roads (Bernina: editorial 3, measured 5).
+- **Traffic** shows what OSM reads, not a level: "laut OSM meist
+  Landstraße", the kind of road most of the sampled points (up to 30 per
+  side) lie on. A level from the classes (`CLASS_TRAFFIC` in `scripts/analyze-scales.ts`: trunk and
+  motorway 5, primary 4, secondary 3, tertiary 2, everything else 1,
+  averaged) equals the editorial one for only 44 % of the 124 roads measured: a
+  class is what a road is built for – the Bonette is a French D road, the
+  Großglockner a tertiary toll road full of coaches – not how busy it is.
+  Only roads `data:roadclass` has reached show the line.
+
+The editorial value is what the filters and the status read; the measured
+one only stands beside it. `bun run analyze:scales` lists where the two are two
+or more levels apart.
 
 ## Town labels
 

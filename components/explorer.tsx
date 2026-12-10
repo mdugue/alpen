@@ -42,7 +42,8 @@ import {
 } from "@/lib/rows";
 import type { ListInputs } from "@/lib/rows";
 import { indexBySlug } from "@/lib/status";
-import type { Period } from "@/lib/types";
+import type { DriveRow, Period } from "@/lib/types";
+import useFetch from "@/lib/use-fetch";
 import { useMapEnvironment } from "@/lib/use-media-query";
 import { useFavorites, useStorageAdapter, useStored } from "@/lib/use-stored";
 
@@ -76,6 +77,7 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
     destinationMembers,
     destinations,
     openings,
+    driveFiles,
     passes,
     tours,
     townRanges,
@@ -122,6 +124,14 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
   } = state;
 
   const [sidebarOpen, setSidebarOpen] = useStored("sidebar");
+  const [homeOrigin] = useStored("homeOrigin");
+  /**
+   * The drive times from the chosen origin, or from the last one chosen: the
+   * chip filters with the first, the panel says how far a place is with
+   * either (plan 36). One file per origin, asked for once it is chosen.
+   */
+  const origin = filters.origin || homeOrigin;
+  const { data: drive } = useFetch<DriveRow>(driveFiles[origin] ?? null);
   const [scalesOpen, setScalesOpen] = useState(false);
   const { isFavorite, toggle: toggleFavorite } = useFavorites();
   const sidebarRoot = useRef<HTMLDivElement>(null);
@@ -137,6 +147,7 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
   );
   /** What every list is built from besides the filters (`ListInputs`). */
   const inputs: ListInputs = {
+    drive: filters.origin ? drive : null,
     isFavorite,
     signals: { climate, openings, valleys },
     w: t,
@@ -349,6 +360,7 @@ export const Explorer = ({ data: wire, defaultPeriod, children }: Props) => {
                 onToggleFavorite: () => toggleFavorite(sel.kind, sel.slug),
               }}
               weather={children}
+              drive={origin ? { origin, row: drive } : undefined}
             />
           )}
         />

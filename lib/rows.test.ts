@@ -744,6 +744,18 @@ describe("buildTownRows", () => {
       ),
     ).toHaveLength(0);
   });
+
+  test("the drive chip keeps the towns within its hours, once the times are there", () => {
+    const drive = { "town:aosta": 400, "town:bormio": 230 };
+    const within = filters({ maxDrive: 4, origin: "muenchen" });
+    const slugs = (d: typeof drive | null) =>
+      buildTownRows(towns, {}, within, { ...inputs(NO_YEARS), drive: d }).map(
+        (r) => r.town.slug,
+      );
+    expect(slugs(drive)).toEqual(["bormio"]);
+    // The file still on its way empties nothing.
+    expect(slugs(null)).toEqual(["aosta", "bormio"]);
+  });
 });
 
 describe("sortPassRows", () => {

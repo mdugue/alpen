@@ -15,6 +15,7 @@ public/map/*
 !public/map/fonts/
 # written by scripts/build-detail-assets.ts
 public/detail
+public/drive
 
 # screenshots the e2e helper writes when a scenario fails
 e2e/failures

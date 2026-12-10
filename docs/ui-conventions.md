@@ -448,6 +448,15 @@ button: the list, the map and the counts change under every tap, and the token
 in the bar says what is set, which is what makes live filtering answerable at
 all.
 
+One group carries no counts, on purpose: the start city of the drive
+("Anreise", plan 36). A city is not a filter but the point the hours are
+measured from – pressing one leaves every road, and its count would be the
+same number forty times. The hours beside it are ordinary threshold chips
+with counts. Pressing a city also remembers it as the visitor's home
+(`homeOrigin`, local storage), written by the chip's press and not from the
+state: a shared link that carries another city must not become the
+visitor's home, and the storage adapter only ever writes what the state is.
+
 One chip also moves the camera: the range ("Gebirge"). A range is a place,
 and "show me the Jura" is answered by the list _and_ the picture – a list of
 Jura roads under a picture of the Dolomites answers half the question. The

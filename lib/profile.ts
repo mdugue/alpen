@@ -18,9 +18,13 @@ import type {
 /** How many samples one profile has at most (one elevation call per point). */
 export const PROFILE_POINTS = 100;
 
-/** Indices into the route geometry that a profile is sampled at. */
-const sampleIndices = (length: number): number[] => {
-  const n = Math.min(PROFILE_POINTS, length);
+/** Indices into a route geometry of `length` points, `max` of them evenly spaced, both ends included. */
+export const sampleIndices = (
+  length: number,
+  max = PROFILE_POINTS,
+): number[] => {
+  if (length === 0) return [];
+  const n = Math.min(max, length);
   if (n < 2) return [0];
   const step = (length - 1) / (n - 1);
   return Array.from({ length: n }, (_, i) => Math.round(i * step));

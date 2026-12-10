@@ -24,6 +24,7 @@ import {
   DETAIL_FILES,
   detailAssets,
 } from "../lib/detail-assets";
+import { DRIVE_FILES, driveAssets } from "../lib/drive-assets";
 import { LANGS } from "../lib/i18n/lang";
 import { localizePortraits } from "../lib/portrait";
 import { profilesWithCoords } from "../lib/profile";
@@ -43,6 +44,7 @@ const profiles = await mustRead("generated/profiles.json");
 const routes = await mustRead("generated/routes.json");
 const portraits = await mustRead("portraits.json");
 const portraitsEn = await mustRead("i18n/en/portraits.json");
+const roadClasses = await mustRead("generated/road-classes.json");
 
 // The same functions `lib/data.ts` runs to derive the names: the file name is
 // a hash of what they return, so the two sides cannot spell this differently.
@@ -58,11 +60,22 @@ for (const lang of LANGS)
     withCoords,
     photos,
     localizePortraits(portraits, { en: portraitsEn }, lang),
+    roadClasses,
   ).files)
     byName.set(f.name, f);
 const files = [...byName.values()];
 
 await writeDerived({ files, out: OUT, prune: DETAIL_FILES.prune });
+
+// The drive times, one file per origin (lib/drive-assets.ts): fetched when a
+// visitor chooses where they start, like a detail file when they choose a pass.
+const drive = driveAssets(await mustRead("generated/drive-times.json"));
+await writeDerived({
+  files: drive.files,
+  out: new URL(`../public/${DRIVE_FILES.dir}/`, import.meta.url),
+  prune: DRIVE_FILES.prune,
+});
+console.log(`${DRIVE_FILES.dir}/: ${drive.files.length} Startorte`);
 
 let bytes = 0;
 let gzipped = 0;

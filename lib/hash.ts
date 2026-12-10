@@ -13,6 +13,7 @@ import {
   BEAUTY_OPTIONS,
   COMPARE_MAX,
   DEFAULT_FILTERS,
+  DRIVE_OPTIONS,
   ELEVATION_OPTIONS,
   FAME_OPTIONS,
   HEAT_OPTIONS,
@@ -27,6 +28,7 @@ import type {
   Options,
   Selection,
 } from "@/lib/app-state";
+import { ORIGINS } from "@/lib/drive";
 import { isPeriod } from "@/lib/period";
 import {
   RANGES,
@@ -173,9 +175,16 @@ type FilterKey = {
   };
 }[keyof Filters];
 
+/** The origins a link may name; any other is read as none. */
+const ORIGIN_SLUGS = ORIGINS.map((o) => o.slug);
+
 const FILTER_KEYS = {
   /** Road types "pass,spur". */
   a: { field: "types", parser: parseAsSubset(ROAD_TYPES) },
+  /** Where the drive starts, an origin's slug ("Anreise"). */
+  an: { field: "origin", parser: parseAsStringLiteral(ORIGIN_SLUGS) },
+  /** Max. hours by car from there. */
+  az: { field: "maxDrive", parser: parseAsOneOf(DRIVE_OPTIONS) },
   /** Min. beauty. */
   be: { field: "minBeauty", parser: parseAsOneOf(BEAUTY_OPTIONS) },
   /** Surfaces "gravel,mixed" (Belag). */

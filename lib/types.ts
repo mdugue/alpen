@@ -62,6 +62,11 @@ export type ClimateBucket = z.infer<typeof S.ClimateBucket>;
 export type ClimateYear = z.infer<typeof S.ClimateYear>;
 export type OpeningRecord = z.infer<typeof S.OpeningRecord>;
 export type OpeningSeason = z.infer<typeof S.OpeningSeason>;
+export type Origin = z.infer<typeof S.Origin>;
+export type DriveRow = z.infer<typeof S.DriveRow>;
+export type DriveTimes = z.infer<typeof S.DriveTimes>;
+export type RoadClasses = z.infer<typeof S.RoadClasses>;
+export type RoadClassesEntry = z.infer<typeof S.RoadClassesEntry>;
 /** Wikimedia Commons photos per entity, see `lib/photos.ts`. */
 export type Photo = z.infer<typeof S.Photo>;
 export type Photos = z.infer<typeof S.Photos>;
