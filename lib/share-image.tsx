@@ -4,11 +4,14 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 
 import climateJson from "@/data/generated/climate.json";
+import openingsJson from "@/data/generated/openings.json";
 import profilesJson from "@/data/generated/profiles.json";
 import passes from "@/data/passes.json";
 import { BRAND } from "@/lib/brand";
 import { MarkBadge } from "@/lib/mark";
+import { openingSummaries } from "@/lib/openings";
 import { valleyElevations } from "@/lib/profile";
+import * as S from "@/lib/schema";
 import { inputAt, passStatus, signalsOf } from "@/lib/status";
 import type { Signals } from "@/lib/status";
 import type { LatLon, Pass } from "@/lib/types";
@@ -35,6 +38,7 @@ export const SHARE_SIZE = { height: 630, width: 1200 };
  */
 const signals: Signals = {
   climate: climateJson,
+  openings: openingSummaries(S.Openings.parse(openingsJson)),
   valleys: valleyElevations(passes, profilesJson),
 };
 

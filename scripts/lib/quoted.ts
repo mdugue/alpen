@@ -26,6 +26,12 @@ import {
 } from "../../lib/destination";
 import { DE } from "../../lib/i18n/dictionaries";
 import {
+  OPEN_SHARE_CLOSED,
+  OPEN_SHARE_LIMITED,
+  OPENING_MIN_YEARS,
+  OPENING_YEARS,
+} from "../../lib/openings";
+import {
   COVER_CLOSED_PCT,
   LAPSE_RATE,
   SIGNALS,
@@ -159,6 +165,27 @@ export const QUOTES: Quote[] = [
     constant: "RISKY_WEIGHT",
     files: [SCALES],
     text: `(${fmt(RISKY_WEIGHT, 2)})`,
+  },
+  // The record's constants, as the section on the measured window writes them.
+  {
+    constant: "OPENING_YEARS",
+    files: [SCALES],
+    text: `OPENING_YEARS\` = ${OPENING_YEARS}`,
+  },
+  {
+    constant: "OPENING_MIN_YEARS",
+    files: [SCALES],
+    text: `OPENING_MIN_YEARS\` = ${OPENING_MIN_YEARS}`,
+  },
+  {
+    constant: "OPEN_SHARE_CLOSED",
+    files: [SCALES],
+    text: `OPEN_SHARE_CLOSED\` = ${OPEN_SHARE_CLOSED}`,
+  },
+  {
+    constant: "OPEN_SHARE_LIMITED",
+    files: [SCALES],
+    text: `OPEN_SHARE_LIMITED\` = ${OPEN_SHARE_LIMITED}`,
   },
 ];
 

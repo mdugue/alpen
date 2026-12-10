@@ -252,6 +252,39 @@ same table when it re-runs the calibration. The reasons without a number –
 the opening window, its edge and the altitude fallback – are calendar rules
 rather than thresholds and are named by `status.reasonPhrase` only.
 
+### The window from the record
+
+For the Swiss passes alpen-paesse.ch follows, the window is not curated but
+counted. `bun run data:openings` stores the opening and closing days of every
+year the site lists (`data/generated/openings.json`), and `openingSummary`
+(`lib/openings.ts`) turns the last `OPENING_YEARS` = 10 complete seasons into
+24 shares – of the days of each half-month, how many the road was open.
+`baseReasons` then reads the share instead of the window and the altitude
+rungs: under `OPEN_SHARE_CLOSED` = 0.5 the half-month is `outside-window`
+("oft gesperrt"), under `OPEN_SHARE_LIMITED` = 0.9 it is `window-edge`
+("Randzeit"), above it the window says nothing. A record of fewer than
+`OPENING_MIN_YEARS` = 5 seasons is not read. The reason sentences say the
+share and the years ("2016–2025 … an 80 % der Tage offen"), and the season
+line names the median opening day with its earliest and latest.
+
+The record was first used to check the curated windows it replaces
+(`bun run analyze:openings`, December 2026, 18 passes × 24 half-months):
+
+| measured ↓ / curated → | closed | edge | open |
+| ---------------------- | -----: | ---: | ---: |
+| closed                 |    222 |    4 |    0 |
+| edge                   |     12 |   10 |    4 |
+| open                   |     16 |   22 |  142 |
+
+87 % agreed. The openings were right on average (shift 0.0 half-months); the
+closings were 1.3 half-months – about three weeks – too early, so 38
+half-months a road was open read "oft gesperrt" or "Randzeit", and none the
+other way round. The Lukmanier, curated with a winter closure, is kept open
+all year. The 18 windows and the Lukmanier were corrected to the record in
+the same change, and `data:check` warns when a curated window drifts from it
+again. Whether the same late-season bias runs through the roads no record
+covers is open; it is the question this table raises, not one it answers.
+
 The altitude fallback has three calendar rungs for a road without an opening
 window: from 2300 m, from 1800 m, and every road in January and February. The
 last one stands in for a winter nobody measured; where the road has its own

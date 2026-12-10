@@ -189,6 +189,15 @@ export const Pass = z
   .strictObject({
     /** Other spellings people search for: "Stilfser Joch", "Grossglockner". */
     aliases: z.array(z.string().min(2)).optional(),
+    /**
+     * The pass's page on alpen-paesse.ch (`/de/alpenpaesse/<slug>`), for the
+     * Swiss passes that site follows. Curated like `quaeldich`, because the
+     * site names a pass its own way ("grosser-sankt-bernhard"). It is what
+     * `data:openings` asks for the opening and closing dates of past years,
+     * what the live closure line reads (`lib/closures.ts`) and where the
+     * panel links for the current state.
+     */
+    alpenPaesse: Slug.optional(),
     ascents: z.array(Ascent),
     /** Editorial 1–5 scales, see docs/scales.md. */
     beauty: Rating,
@@ -593,6 +602,38 @@ export const Routes = z.record(z.string(), RouteGeometry);
 export const Profiles = z.record(z.string(), ElevationProfile);
 /** Key: pass slug. */
 export const Climate = z.record(Slug, ClimateYear);
+
+// ── Output of scripts/build-openings.ts ──────────────────────────────────────
+
+/** A day of the year as "MM-DD"; the year is the key it is filed under. */
+const MonthDay = z
+  .string()
+  .regex(/^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u, "Tag: MM-TT");
+
+/**
+ * One year's season of a road as its operator reported it: the day the
+ * winter closure ended and the day the next one began. A closing day before
+ * the opening day lies in the following January (the Flüela is cleared until
+ * the new year). `null` where the source names only one of the two.
+ */
+export const OpeningSeason = z.tuple([
+  MonthDay.nullable(),
+  MonthDay.nullable(),
+]);
+
+/**
+ * The opening and closing days of past years for one pass, as alpen-paesse.ch
+ * lists them under "Wintersperre: Öffnung / Schliessung". Measured in the
+ * sense that matters: what the canton did, not what a curator remembers.
+ * `allYear` is the site's "ganzjährig offen" for a road it keeps no table
+ * for – the check that a curated `season: null` is right.
+ */
+export const OpeningRecord = z.strictObject({
+  allYear: z.boolean(),
+  years: z.record(z.string().regex(/^\d{4}$/u, "Jahr: JJJJ"), OpeningSeason),
+});
+/** Key: pass slug. */
+export const Openings = z.record(Slug, OpeningRecord);
 // ── Output of scripts/build-photos.ts ────────────────────────────────────────
 
 /**
@@ -819,6 +860,7 @@ const translated = <S extends z.ZodType>(schema: S): DataFile<S> => ({
 export const FILES = {
   "destinations.json": curated(Destinations),
   "generated/climate.json": generated(Climate),
+  "generated/openings.json": generated(Openings),
   "generated/photos.json": generated(Photos),
   "generated/profiles.json": generated(Profiles),
   "generated/rejected.json": generated(Rejected),

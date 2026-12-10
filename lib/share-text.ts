@@ -2,6 +2,7 @@ import { SITE_NAME } from "@/lib/brand";
 import { LANGS, ogLocaleOf } from "@/lib/i18n";
 import type { Lang, Messages } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import type { OpeningSummary } from "@/lib/openings";
 import { rangeOf } from "@/lib/regions";
 import { seasonText } from "@/lib/status";
 import type { Destination, Pass, Tour, Town } from "@/lib/types";
@@ -35,7 +36,7 @@ export const openGraphOf = (
 
 /** An entity as the routes see it: its kind and the record behind it. */
 export type Entity =
-  | { kind: "pass"; pass: Pass }
+  | { kind: "pass"; pass: Pass; opening?: OpeningSummary | null }
   | { kind: "tour"; tour: Tour }
   | { kind: "town"; town: Town }
   | { kind: "destination"; destination: Destination };
@@ -72,7 +73,7 @@ export const entityDescription = (e: Entity, w: Messages): string => {
         inside: w.vocab.range[rangeOf(e.pass.region)].inside,
         type: w.vocab.roadType[e.pass.type].label,
       });
-      return `${where} ${seasonText(e.pass, w)} ${firstSentence(e.pass.note)}`;
+      return `${where} ${seasonText(e.pass, e.opening, w)} ${firstSentence(e.pass.note)}`;
     }
     case "tour": {
       const what = fill(t.loopDescription, {

@@ -194,6 +194,12 @@ export default defineConfig({
       rules: except("fetch"),
     },
     {
+      // The second, server-only too: the Swiss passes' state from
+      // alpen-paesse.ch, inside the cached `liveClosures` with its cooldown.
+      files: ["lib/closures.ts"],
+      rules: except("fetch"),
+    },
+    {
       // `localStorage` and `sessionStorage`, behind the `STORAGE` table.
       files: ["lib/use-stored.ts"],
       rules: except("localStorage", "sessionStorage", "window"),

@@ -313,7 +313,13 @@ test("5 · nothing covers the map until it is asked for; list and detail stack",
     await page.click(BACK_TO_LIST);
     await page.waitForGone("#detail-title");
     await page.waitFor(PASS_ROW);
-    expect(await page.path()).toBe("/");
+    // The panel closes with the state; the address follows it through the
+    // hash adapter's router.push a frame or more later, so wait for it
+    // rather than read it in the same tick (it raced on CI, #110).
+    await waitUntil(
+      async () => (await page.path()) === "/",
+      "the address to go back to the start page",
+    );
   }));
 
 test("5b · an entity route is a page of its own, and the back button closes it", () =>

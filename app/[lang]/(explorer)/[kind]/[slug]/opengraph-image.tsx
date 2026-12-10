@@ -75,7 +75,7 @@ const pointOf = (e: Entity): LatLon => {
 const lineOf = (e: Entity, w: Messages): string => {
   switch (e.kind) {
     case "pass": {
-      return seasonText(e.pass, w);
+      return seasonText(e.pass, e.opening, w);
     }
     case "tour": {
       return tourSeasonText(e.tour, w);

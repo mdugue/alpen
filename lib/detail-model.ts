@@ -398,7 +398,7 @@ export const detailModel = (
         climate: bucket ? climateText(pass, bucket, signals, period, w) : null,
         crossing: crossingText(pass, portrait, w),
         note: pass.note,
-        season: seasonText(pass, w),
+        season: seasonText(pass, signals.opening, w),
         shape: shapeText(pass, w),
       },
       trunk:

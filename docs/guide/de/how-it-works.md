@@ -362,8 +362,11 @@ auf Deutsch.
   und Unterkünften – ohne Buchungsanbieter und ohne Provision. Von diesen
   Seiten wird nichts abgerufen; sie sind nur Ziele für einen Klick.
 - **Kein amtlicher Straßenzustand.** Der Status ist eine Heuristik aus
-  typischem Öffnungsfenster, Klimamitteln und Tageslicht. Ob eine Straße
-  heute gesperrt ist, sagt er nicht.
+  typischem Öffnungsfenster, Klimamitteln und Tageslicht; bei 18 Schweizer
+  Pässen aus den Öffnungs- und Sperrtagen der letzten zehn Jahre. Ob eine
+  Straße heute gesperrt ist, sagt er nicht. Nur für die Schweizer Pässe, die
+  alpen-paesse.ch verfolgt, steht über der Wettervorhersage, was der Kanton
+  heute meldet – mit Uhrzeit und Link.
 - **Keine gemessenen Bewertungen.** Die 1–5-Skalen und alle Labels sind
   redaktionelle Einschätzungen, keine Nutzerbewertungen und keine Messwerte.
 

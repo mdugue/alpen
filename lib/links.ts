@@ -21,6 +21,14 @@ export const quaeldichHref = (pass: Pass) =>
     : `https://www.quaeldich.de/suche/?suchwort=${encodeURIComponent(pass.name).replaceAll("%20", "+")}`;
 
 /**
+ * alpen-paesse.ch's page for a Swiss pass, from the curated slug: the
+ * canton's current report, the webcams and the opening days of past years
+ * the strip is graded on (`lib/openings.ts`).
+ */
+export const alpenPaesseHref = (slug: string) =>
+  `https://www.alpen-paesse.ch/de/alpenpaesse/${slug}`;
+
+/**
  * Komoot's discover view around a point. It reads the location from the path,
  * not from query parameters: `?lat=&lng=` lands on the generic page wherever
  * the visitor happens to be. The name segment is only a label, the `@lat,lon`

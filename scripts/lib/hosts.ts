@@ -453,3 +453,23 @@ export const github = {
       `https://github.com/${repo}/releases/download/${tag}/${asset}`,
     ),
 };
+
+// ---------------------------------------------------------------------------
+// alpen-paesse.ch
+
+/** The site's German pass pages; the slug is the pass's `alpenPaesse`. */
+export const ALPEN_PAESSE = "https://www.alpen-paesse.ch/de/alpenpaesse/";
+/** A plain client name; the site asks for nothing more. */
+const DATA_BUILD_UA = "bergauf-data-build/1.0";
+
+export const alpenPaesse = {
+  /** One pass page as HTML; `parseOpenings` (scripts/lib/openings.ts) reads it. */
+  page: async (t: Transport, slug: string): Promise<string> => {
+    const { bytes } = await t.getBytes(
+      "alpenPaesse",
+      `${ALPEN_PAESSE}${slug}`,
+      { headers: { "User-Agent": DATA_BUILD_UA } },
+    );
+    return new TextDecoder().decode(bytes);
+  },
+};

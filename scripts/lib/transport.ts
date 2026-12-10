@@ -61,6 +61,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export type HostId =
+  | "alpenPaesse"
   | "ors"
   | "osrm"
   | "openMeteo"
@@ -136,6 +137,9 @@ interface HostSpec extends RetryPolicy {
  * one row.
  */
 export const HOSTS: Record<HostId, HostSpec> = {
+  // One page per Swiss pass and run, ~25 in all: a private site that
+  // publishes what the cantons report, asked slowly (`data:openings`).
+  alpenPaesse: { ...STEPPED, callsPerMinute: 12, name: "alpen-paesse.ch" },
   commons: { ...DOUBLING, callsPerMinute: 20, name: "Commons" },
   commonsThumb: {
     ...DOUBLING,
