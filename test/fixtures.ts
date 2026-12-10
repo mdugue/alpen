@@ -127,6 +127,7 @@ export const bundleOf = (
   destinations: [],
   detail: {},
   nearbyTours: {},
+  openings: {},
   passIndex: indexBySlug(passes),
   passes,
   tours,

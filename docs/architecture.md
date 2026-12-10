@@ -87,7 +87,8 @@ flowchart LR
 | `lib/use-stored.ts` (`useStorageAdapter`, `readStoredState`) | `localStorage` and `sessionStorage`, behind `STORAGE`                                                 |
 | `components/map/apply-scene.ts`, `apply-camera.ts`           | MapLibre: the scene's difference, the camera's commands                                               |
 | `lib/use-fetch.ts` (through `lib/detail-state.ts`)           | `fetch`, as the three answers a request can give                                                      |
-| `lib/weather.ts` (`forecast`), server-only                   | Open-Meteo, the one upstream call, inside its cache with the quota and the cooldown                   |
+| `lib/weather.ts` (`forecast`), server-only                   | Open-Meteo, the forecast, inside its cache with the quota and the cooldown                            |
+| `lib/closures.ts` (`liveClosures`), server-only              | alpen-paesse.ch, the Swiss passes' state today: one page for all of them, cached for half an hour     |
 
 Four more hooks touch the platform and are on the same allow-list, because
 they read it rather than decide anything with it: `lib/use-media-query.ts`
@@ -384,6 +385,23 @@ move. Donations would not, which is why the sidebar footer links to Ko-fi
 (`SUPPORT_URL` in `lib/brand.ts`) and carries nothing else that costs anyone
 money – as a plain link, never the widget, so the privacy page can say that
 nothing loads from there until it is clicked.
+
+### The second call: the Swiss passes' state today
+
+`lib/closures.ts` (`liveClosures`) is built on the forecast's rules and asks
+far less. The overview page of alpen-paesse.ch lists every Swiss pass the
+site follows with the state its canton last reported, so all of them are one
+request and one cache entry; the window is half an hour (`CLOSURE_WINDOW_S`),
+because a closure set in the morning and lifted at noon is exactly the change
+the line exists to show – 48 requests a day at most, whatever the traffic.
+`components/panel/closure.tsx` streams it into the pass route's slot behind
+`connection()`, above the forecast, and only for a pass with `alpenPaesse`.
+The parsing is pure (`parseClosureCards`, `lib/closure-cards.ts`, tested
+against an excerpt of the page); an answer that parses to no pass at all is
+a changed layout and is thrown, not cached, so the cooldown and the next
+window try again instead of hiding every line for half an hour. A failure
+renders nothing: the strip and the badge go on saying what past years did,
+which is all the panel said before the line existed.
 
 ## Toolchain
 

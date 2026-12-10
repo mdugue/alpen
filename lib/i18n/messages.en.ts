@@ -33,6 +33,7 @@ export const en = {
     whatBarsMean: "What the bars mean",
   },
   calendar: {
+    day: "{day} {month}",
     early: "early {month}",
     late: "late {month}",
     months: [

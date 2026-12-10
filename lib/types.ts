@@ -60,6 +60,8 @@ export type PortraitTranslations = z.infer<typeof S.PortraitTranslations>;
 export type ClimateBucket = z.infer<typeof S.ClimateBucket>;
 /** 24 half-months, index 0 = early January. null = no data. */
 export type ClimateYear = z.infer<typeof S.ClimateYear>;
+export type OpeningRecord = z.infer<typeof S.OpeningRecord>;
+export type OpeningSeason = z.infer<typeof S.OpeningSeason>;
 /** Wikimedia Commons photos per entity, see `lib/photos.ts`. */
 export type Photo = z.infer<typeof S.Photo>;
 export type Photos = z.infer<typeof S.Photos>;

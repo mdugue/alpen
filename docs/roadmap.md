@@ -9,6 +9,15 @@ re-sorted for the product goal (destination finding, not route planning).
 Replaces the heuristic wherever real data is available; the climate-aware
 heuristic (plan 04) stays as the fallback.
 
+Started in plan 35 (December 2026) for Switzerland: the opening days of past
+years replace the curated window of 18 Swiss passes, and a live line over the
+forecast says what the canton reported today, both from alpen-paesse.ch. What
+is left below is the other countries. The next source in reach is South
+Tyrol: the Open Data Hub serves the province's traffic reports as JSON
+(`mobility.api.opendatahub.com/v2/flat,event/PROVINCE_BZ`, category
+`PÄSSE`, CC0), with free-text places that need a curated street → slug
+mapping.
+
 - Sources: South Tyrol (Open Data Hub, JSON, clean), Trentino (HTML),
   alpen-paesse.ch or TCS (HTML), Bison Futé and departmental sites (HTML),
   ÖAMTC/ASFINAG (JSON behind an app API). None of them allow direct access from

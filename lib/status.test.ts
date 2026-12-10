@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
 import climateJson from "@/data/generated/climate.json" with { type: "json" };
+import openingsJson from "@/data/generated/openings.json" with { type: "json" };
 import profilesJson from "@/data/generated/profiles.json" with { type: "json" };
 import passesJson from "@/data/passes.json" with { type: "json" };
 import { fill } from "@/lib/i18n";
 import { DE } from "@/lib/i18n/dictionaries";
+import { openingSummaries } from "@/lib/openings";
 import { periodAt, periodIndex, periodLabel, PERIODS } from "@/lib/period";
 import { valleyElevations } from "@/lib/profile";
 import { STATUSES } from "@/lib/regions";
@@ -46,6 +48,7 @@ import type {
 import type {
   ClimateBucket,
   ClimateYear,
+  OpeningRecord,
   Pass,
   Period,
   Status,
@@ -55,7 +58,13 @@ import type {
 const passes = passesJson as Pass[];
 const climate = climateJson as unknown as Record<string, ClimateYear>;
 const valleys = valleyElevations(passes, profilesJson);
-const signals: Signals = { climate, valleys };
+const signals: Signals = {
+  climate,
+  openings: openingSummaries(
+    openingsJson as unknown as Record<string, OpeningRecord>,
+  ),
+  valleys,
+};
 const bySlug = (slug: string): Pass => {
   const p = passes.find((x) => x.slug === slug);
   if (!p) throw new Error(`no pass ${slug}`);

@@ -43,6 +43,8 @@ and the climate series are missing.
 | `bun run data:check`                | Validate references and completeness of the data                          |
 | `bun run data:locate [slug…]`       | Where a pass point belongs: DEM, road distance, OSM candidates (network)  |
 | `bun run data:photos`               | Wikimedia Commons photos per entity → `data/generated/photos.json`        |
+| `bun run data:openings`             | Opening/closing days of the Swiss passes → `data/generated/openings.json` |
+| `bun run analyze:openings`          | The curated season windows against those opening days (offline)           |
 | `bun run data:schema`               | Re-emit `data/schema/*.schema.json` from `lib/schema.ts`                  |
 | `bun run data:backfill`             | Drain the whole precomputation backlog in hourly batches                  |
 | `bun run test`                      | Unit tests next to the code                                               |

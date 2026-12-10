@@ -99,6 +99,14 @@ export const panel = {
     snow: "Snow · {days} of 15 days",
     title: "Climate over the year",
   },
+  closure: {
+    closed: "Closed now",
+    open: "Open now",
+    quote: "“{label}”",
+    since: "since {when} Swiss time",
+    source: "alpen-paesse.ch",
+    sourceLabel: "Current state at alpen-paesse.ch",
+  },
   destination: {
     baseMark: "base",
     derived:

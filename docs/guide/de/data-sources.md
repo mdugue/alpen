@@ -125,6 +125,27 @@ Server der App und wird dort sechs Stunden lang je Punkt zwischengespeichert –
 eine Tagesvorhersage ändert sich in dieser Zeit kaum; dein
 Browser verbindet sich nicht selbst mit Open-Meteo.
 
+## alpen-paesse.ch
+
+Die Seite sammelt, was die Kantone über ihre Pässe melden, und führt für
+jeden Pass mit Wintersperre eine Tabelle der Öffnungs- und Sperrtage seit 1992.
+
+- **Beim Vorbereiten der Daten** liest `bun run data:openings` diese Tabellen
+  für die Pässe, denen in `passes.json` eine Seite zugeordnet ist (26, davon
+  acht ganzjährig offen). Daraus wird für jeden Halbmonat der Anteil der Tage,
+  an denen die Straße in den letzten zehn vollständigen Jahren offen war – er
+  ersetzt bei diesen Pässen das von Hand gepflegte Öffnungsfenster. Einmal im
+  Jahr, nach den Sperrungen im November, lohnt ein neuer Lauf.
+- **Zur Laufzeit** fragt der Server höchstens einmal je halbe Stunde die
+  Übersichtsseite ab, auf der alle Pässe mit ihrem gemeldeten Zustand stehen,
+  und zeigt den Zustand des gewählten Passes über der Wettervorhersage – mit
+  dem Wortlaut des Kantons, der Uhrzeit und einem Link.
+- **Was der Abgleich gezeigt hat:** Die gepflegten Öffnungstermine stimmten
+  im Mittel, die Sperrtermine lagen im Mittel drei Wochen zu früh
+  (`bun run analyze:openings`). Die Fenster der Schweizer Pässe sind seitdem
+  an die Daten angeglichen, und `bun run data:check` warnt, wenn eines wieder
+  abweicht.
+
 ## Wikimedia Commons
 
 Die Fotos in der Detailansicht stammen von

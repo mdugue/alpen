@@ -30,6 +30,7 @@
  *      sizeable base is a solid block from June to October.
  */
 import climateJson from "../data/generated/climate.json" with { type: "json" };
+import openingsJson from "../data/generated/openings.json" with { type: "json" };
 import profilesJson from "../data/generated/profiles.json" with { type: "json" };
 import passesJson from "../data/passes.json" with { type: "json" };
 import townsJson from "../data/towns.json" with { type: "json" };
@@ -41,6 +42,7 @@ import {
 import type { GradeShares } from "../lib/destination";
 import { haversine, reachBand } from "../lib/geo";
 import { DE } from "../lib/i18n/dictionaries";
+import { openingSummaries } from "../lib/openings";
 import { periodLabel, PERIODS } from "../lib/period";
 import { valleyElevations } from "../lib/profile";
 import { emptyCount } from "../lib/reach";
@@ -53,6 +55,7 @@ const passes = S.Passes.parse(passesJson);
 const towns = S.Towns.parse(townsJson);
 const signals = {
   climate: S.Climate.parse(climateJson),
+  openings: openingSummaries(S.Openings.parse(openingsJson)),
   valleys: valleyElevations(passes, S.Profiles.parse(profilesJson)),
 };
 const years = Object.fromEntries(

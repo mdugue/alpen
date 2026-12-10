@@ -1,6 +1,8 @@
 import { clockTime, dayLength, periodDate, sunTimes } from "@/lib/daylight";
 import type { Messages, Msg } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import { OPEN_SHARE_CLOSED, OPEN_SHARE_LIMITED } from "@/lib/openings";
+import type { OpeningSummary } from "@/lib/openings";
 import { periodAt, periodIndex, periodLabel, PERIODS } from "@/lib/period";
 import { isUnpaved, STATUSES } from "@/lib/regions";
 import type {
@@ -200,6 +202,11 @@ interface StatusVerdict {
 /** What a verdict reads besides the pass itself. */
 export interface VerdictInput {
   bucket?: ClimateBucket | null;
+  /**
+   * The opening days of past years (`lib/openings.ts`), where the pass has a
+   * record: it replaces the curated window and the altitude guess.
+   */
+  opening?: OpeningSummary | null;
   /** Lowest ascent start in m (from profiles.json); no value = no heat signal. */
   valley?: number | null;
 }
@@ -207,12 +214,14 @@ export interface VerdictInput {
 /** The signals of one pass for all 24 half-months. */
 interface PassSignals {
   climate?: ClimateYear | null;
+  opening?: OpeningSummary | null;
   valley?: number | null;
 }
 
 /** The signals of every pass, keyed by slug – what the page hands the client. */
 export interface Signals {
   climate?: Record<string, ClimateYear>;
+  openings?: Record<string, OpeningSummary>;
   valleys?: Record<string, number>;
 }
 
@@ -221,6 +230,7 @@ export const signalsOf = (
   slug: string,
 ): PassSignals => ({
   climate: s?.climate?.[slug] ?? null,
+  opening: s?.openings?.[slug] ?? null,
   valley: s?.valleys?.[slug] ?? null,
 });
 
@@ -230,6 +240,7 @@ export const inputAt = (
   t: Period,
 ): VerdictInput => ({
   bucket: s?.climate?.[periodIndex(t)] ?? null,
+  opening: s?.opening ?? null,
   valley: s?.valley ?? null,
 });
 
@@ -431,7 +442,17 @@ const baseReasons = (
   pass: Pass,
   t: Period,
   measured: boolean,
+  opening: OpeningSummary | null | undefined,
 ): StatusReason[] => {
+  // Where the canton's opening days are on record, they are the window: a
+  // share of days rather than a curated half-month, and no altitude guess
+  // beside it – the record already holds what the altitude stood in for.
+  if (opening) {
+    const share = opening.shares[periodIndex(t)]!;
+    if (share < OPEN_SHARE_CLOSED) return ["outside-window"];
+    if (share < OPEN_SHARE_LIMITED) return ["window-edge"];
+    return [];
+  }
   const s = pass.season;
   if (!s) {
     if (pass.elevation >= 2300 && (t >= 10 || t < 5.5)) return ["altitude"];
@@ -467,7 +488,7 @@ export const passVerdict = (
   input?: VerdictInput | null,
 ): StatusVerdict => {
   const b = input?.bucket;
-  const reasons = baseReasons(pass, t, Boolean(b));
+  const reasons = baseReasons(pass, t, Boolean(b), input?.opening);
   if (reasons.includes(WINDOW_CLOSING))
     return { reasons: [WINDOW_CLOSING], status: "closed" };
   // The closing rung of an unpaved road is the snow cover, where the series
@@ -505,9 +526,33 @@ export const windowText = (s: TourSeason, w: Messages): string =>
     to: periodLabel(s.closes, w),
   });
 
-export const seasonText = (pass: Pass, w: Messages): string => {
-  const s = pass.season;
+/** "6. Juni" – one day of a record ("MM-DD") as the page's language says it. */
+export const dayText = (md: string, w: Messages): string =>
+  fill(w.calendar.day, {
+    day: Number(md.slice(3)),
+    month: w.calendar.months[Number(md.slice(0, 2)) - 1]!,
+  });
+
+/**
+ * The season line of a pass: the canton's opening days where they are on
+ * record, the curated window otherwise.
+ */
+export const seasonText = (
+  pass: Pass,
+  opening: OpeningSummary | null | undefined,
+  w: Messages,
+): string => {
   const say = w.status.season;
+  if (opening)
+    return fill(say.record, {
+      closes: dayText(opening.closes.median, w),
+      from: opening.from,
+      opens: dayText(opening.opens.median, w),
+      opensEarliest: dayText(opening.opens.earliest, w),
+      opensLatest: dayText(opening.opens.latest, w),
+      to: opening.to,
+    });
+  const s = pass.season;
   if (!s) return say.allYear;
   return fill(say.typical, {
     maintained: s.maintained ? say.maintained : "",
@@ -519,9 +564,26 @@ interface ReasonContext {
   pass: Pass;
   t: Period;
   bucket?: ClimateBucket | null;
+  opening?: OpeningSummary | null;
   valley?: number | null;
   w: Messages;
 }
+
+/** The measured window's sentence: the share of open days, and the years it was counted over. */
+const recordText = (
+  message: Msg<"pct" | "days" | "from" | "to">,
+  opening: OpeningSummary,
+  t: Period,
+  w: Messages,
+): string => {
+  const pct = Math.round(opening.shares[periodIndex(t)]! * 100);
+  return fill(message, {
+    days: daysOf(pct),
+    from: opening.from,
+    pct: fmt(pct, 0, w.lang),
+    to: opening.to,
+  });
+};
 
 /** A share of days, and the same share as "≈ n of 15" days. */
 const shareText = (
@@ -555,12 +617,14 @@ const REASON_TEXT: Record<StatusReason, (ctx: ReasonContext) => string> = {
         w.lang,
       ),
     }),
-  "outside-window": ({ pass, w }) =>
-    pass.season
-      ? fill(w.status.reason.outsideWindow, {
-          window: windowText(pass.season, w),
-        })
-      : w.status.reason.outsideSeason,
+  "outside-window": ({ opening, pass, t, w }) =>
+    opening
+      ? recordText(w.status.reason.recordClosed, opening, t, w)
+      : pass.season
+        ? fill(w.status.reason.outsideWindow, {
+            window: windowText(pass.season, w),
+          })
+        : w.status.reason.outsideSeason,
   "short-day": ({ pass, t, w }) => {
     const sun = sunTimes(pass.lat, pass.lon, periodDate(t));
     return fill(w.status.reason.shortDay, {
@@ -572,11 +636,14 @@ const REASON_TEXT: Record<StatusReason, (ctx: ReasonContext) => string> = {
   "snow-cover": ({ bucket, w }) =>
     shareText(w.status.reason.snowCover, bucket?.coverPct),
   wet: ({ bucket, w }) => shareText(w.status.reason.wet, bucket?.wetPct),
-  // Only a curated window has an edge (`windowReasons`), so the pass carries one.
-  "window-edge": ({ pass, w }) =>
-    fill(w.status.reason.windowEdge, {
-      window: windowText(pass.season!, w),
-    }),
+  // Only a window has an edge – the measured one or the curated one
+  // (`windowReasons`), so the pass carries one or the other.
+  "window-edge": ({ opening, pass, t, w }) =>
+    opening
+      ? recordText(w.status.reason.recordEdge, opening, t, w)
+      : fill(w.status.reason.windowEdge, {
+          window: windowText(pass.season!, w),
+        }),
 };
 
 /**
@@ -595,6 +662,7 @@ const reasonTexts = (
   reasons.map((r) =>
     REASON_TEXT[r]({
       bucket: input?.bucket,
+      opening: input?.opening,
       pass,
       t,
       valley: input?.valley,
