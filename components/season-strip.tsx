@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
  * panel every cell explains itself on tap, click or hover – a `Popover`
  * with `openOnHover`, not a `Tooltip`, for the same reason as the panel's
  * `info` icon (`components/panel/section.tsx`): hover needs a pointer a
- * phone does not have, and Base UI's hover interaction already stands down
+ * phone does not have, and the popover's hover opening already stands down
  * for a touch press on its own. Unlike the `Tooltip` it replaced, a
  * `Popover` shares no "next one opens instantly" state across the 24
  * triggers, so scrubbing the strip with a mouse re-waits the open delay at
@@ -88,10 +88,8 @@ export const SeasonStrip = ({
       {panel ? (
         <div role="group" aria-label={label} className="flex h-4 gap-px">
           {grades.map((grade, i) => (
-            <Popover key={PERIODS[i]}>
+            <Popover key={PERIODS[i]} delay={400} openOnHover>
               <PopoverTrigger
-                delay={400}
-                openOnHover
                 render={
                   <button
                     type="button"

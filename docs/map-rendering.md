@@ -38,10 +38,10 @@ What the padding is _made_ of is a second question, and it has one answer:
 panels) → { inset, vars }` with its own unit tests. The same numbers
 feed the camera and, as the `--shell-*` custom properties `vars` carries, the
 Tailwind classes the panels and the season card are laid out with – so a panel
-width exists once rather than twice, and `sheetCover` converts Base UI's two
-ways of spelling a snap point plus the drawer's own `--drawer-inset`, which is
-measured off a mounted popup (`useSheetInset`) rather than copied out of a
-generated file.
+width exists once rather than twice, and `sheetCover` converts a snap point –
+a fraction of the viewport, or pixels from one up – plus the drawer's own
+`--drawer-inset`, which is measured off a mounted popup (`useSheetInset`)
+rather than copied out of a file.
 
 What the map asks the _device_ is one prop as well: `MapEnvironment`
 (`lib/use-media-query.ts`) carries the colour scheme, whether the pointer is

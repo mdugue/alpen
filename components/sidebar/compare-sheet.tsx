@@ -48,7 +48,10 @@ export const CompareSheet = ({
   const { t, fmt } = useT();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-3xl">
+      <DialogContent
+        className="max-h-[85vh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-3xl"
+        closeLabel={t.dialog.close}
+      >
         <DialogHeader>
           <DialogTitle>{t.sidebar.compare.title}</DialogTitle>
           <DialogDescription>{t.sidebar.compare.description}</DialogDescription>

@@ -61,8 +61,8 @@ const BAR = '[role="group"][aria-label="Filter"]';
 const removeToken = (label: string) =>
   `${BAR} button[aria-label="Filter „${label}“ entfernen"]`;
 const BACK_TO_LIST = '[aria-label="Zurück zur Liste"]';
-/** A drawer with another one open on top of it – Base UI's own stack state. */
-const STACKED = "[data-slot=drawer-popup][data-nested-drawer-open]";
+/** A drawer with another one open on top of it – the drawer's own stack state. */
+const STACKED = "[data-slot=drawer-content][data-nested-open]";
 
 test("1 · loads on the classics, every pass one press away, and a map canvas", () =>
   withPage(app, "loads", {}, async (page) => {
@@ -742,5 +742,53 @@ test("10 · the page follows the OS into the dark, and the corner carries only w
           "Math.abs(window.__alpen.map.getBearing())",
         )) < 0.5,
       "the map back on north and the compass gone with it",
+    );
+  }));
+
+test("11 · an agent reads the page and drives it through the bridge, not the pixels", () =>
+  withPage(app, "agent", {}, async (page) => {
+    await page.waitFor(PASS_ROW);
+    await waitUntil(
+      () => page.evaluate<boolean>("!!window.__alpenAgent"),
+      "the agent bridge to start",
+    );
+    // The parts are found by their accessible names: the half-month and a
+    // road's row are the two steps every question starts with. A long list
+    // runs past the snapshot's first hundred, so they are asked for by kind,
+    // the way the snapshot's last entry tells an agent to.
+    const listed = await page.evaluate<string>(
+      `Promise.all([window.__alpenAgent.query({ kind: "slider" }), window.__alpenAgent.query({ text: "Galibier" })]).then((found) => JSON.stringify(found.flat().map((c) => [c.component, c.label])))`,
+    );
+    const parts = JSON.parse(listed) as [string, string | undefined][];
+    expect(parts).toContainEqual(["slider", "Zeitraum"]);
+    expect(
+      parts.some(
+        ([kind, label]) =>
+          kind === "button" && label?.startsWith("Col du Galibier"),
+      ),
+    ).toBe(true);
+
+    // A step through the slider's own API reaches the reducer like a drag.
+    const moved = await page.evaluate<boolean>(
+      `window.__alpenAgent.act({ steps: [{ ref: "Zeitraum", action: "setValue", args: [10] }] }).then((r) => r.ok)`,
+    );
+    expect(moved).toBe(true);
+    await page.waitForAttribute(SLIDER, "aria-valuetext", /^Anfang Juni:/u);
+
+    // What only the person may do – here, asking for their position – the
+    // bridge refuses instead of pressing.
+    const located = await page.evaluate<boolean>(
+      `window.__alpenAgent.act({ steps: [{ ref: "Mein Standort", action: "press" }] }).then((r) => r.ok)`,
+    );
+    expect(located).toBe(false);
+
+    // And a press on a row selects it, as a person's would.
+    const pressed = await page.evaluate<boolean>(
+      `(() => { const row = window.__alpenAgent.snapshot().find((c) => c.component === "button" && c.label?.startsWith("Col du Galibier")); return window.__alpenAgent.act({ steps: [{ ref: row.ref, action: "press" }] }).then((r) => r.ok); })()`,
+    );
+    expect(pressed).toBe(true);
+    await waitUntil(
+      async () => (await page.path()) === "/pass/col-du-galibier",
+      "the Galibier selected by the agent's press",
     );
   }));

@@ -51,8 +51,8 @@ export const ExternalLinks = ({ links }: { links: [string, string][] }) => {
           key={label}
           variant="outline"
           size="sm"
+          data-agent-confirm={t.agent.leaves}
           render={<a href={href} target="_blank" rel="noopener noreferrer" />}
-          nativeButton={false}
         >
           {label}
           <ExternalLink data-icon="inline-end" />

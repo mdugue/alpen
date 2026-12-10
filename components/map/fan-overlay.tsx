@@ -6,6 +6,7 @@ import type { RefObject } from "react";
 
 import { useT } from "@/components/i18n";
 import { StatusDot } from "@/components/status-badge";
+import { BareButton } from "@/components/ui/button";
 import type { Selection } from "@/lib/app-state";
 import { FAN, fanKey, fanLayout } from "@/lib/fan";
 import type { Fan, FanEntry, Px } from "@/lib/fan";
@@ -214,8 +215,7 @@ export const FanOverlay = ({
                 : { left: e.label.x, top: e.label.y }
             }
           >
-            <button
-              type="button"
+            <BareButton
               className={cn(
                 "bg-card/95 border-border/70 pointer-events-auto flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs whitespace-nowrap shadow-sm",
                 "hover:border-foreground/40 focus-visible:ring-ring outline-none focus-visible:ring-2",
@@ -238,7 +238,7 @@ export const FanOverlay = ({
                   {detailOf.get(fanKey(e))}
                 </span>
               )}
-            </button>
+            </BareButton>
           </li>
         ))}
       </ul>

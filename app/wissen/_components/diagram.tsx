@@ -16,6 +16,7 @@ import {
 /** The page's chrome is German like the rest of the site, whatever the text. */
 const LABEL = {
   actual: "Originalgröße",
+  close: "Schließen",
   fallback: "Diagramm",
   fit: "Einpassen",
   hint: "Ziehen oder scrollen, um das Diagramm zu verschieben.",
@@ -255,7 +256,10 @@ export const Diagram = ({
         </Button>
       ) : null}
       <Dialog onOpenChange={setOpen} open={open}>
-        <DialogContent className="diagram-dialog flex h-[88dvh] w-[96vw] max-w-[min(96vw,1500px)] flex-col gap-0 p-0 sm:max-w-[min(96vw,1500px)]">
+        <DialogContent
+          className="diagram-dialog flex h-[88dvh] w-[96vw] max-w-[min(96vw,1500px)] flex-col gap-0 p-0 sm:max-w-[min(96vw,1500px)]"
+          closeLabel={t.close}
+        >
           {open ? (
             <ZoomView height={height} labels={t} title={title} width={width}>
               {children}

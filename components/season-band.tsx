@@ -1,7 +1,6 @@
 "use client";
 
 import { Info, RotateCcw } from "lucide-react";
-import { useRef } from "react";
 
 import { useT } from "@/components/i18n";
 import { CELL } from "@/components/season-strip";
@@ -11,6 +10,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Slider,
+  SliderControl,
+  SliderThumb,
+  SliderTrack,
+} from "@/components/ui/slider";
 import {
   Tooltip,
   TooltipContent,
@@ -165,38 +170,16 @@ export const SeasonBand = ({
   today?: Period;
 }) => {
   const { t } = useT();
-  const rail = useRef<HTMLDivElement>(null);
   const index = periodIndex(bar.period);
   const todayIndex = today === undefined ? -1 : periodIndex(today);
   const temps = band.bars.map((b) => b.tmax).filter((x) => x !== null);
   const lo = temps.length ? Math.min(...temps) : 0;
   const hi = temps.length ? Math.max(...temps) : 0;
 
+  /** A half-month by its column; the slider clamps, the reducer decides. */
   const go = (i: number) => {
-    const next = periodAt(Math.min(PERIODS.length - 1, Math.max(0, i)));
+    const next = periodAt(i);
     if (next !== bar.period) onChange(next);
-  };
-
-  const fromPointer = (clientX: number) => {
-    const rect = rail.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0) return;
-    go(Math.floor(((clientX - rect.left) / rect.width) * PERIODS.length));
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    const step: Record<string, number> = {
-      ArrowDown: -1,
-      ArrowLeft: -1,
-      ArrowRight: 1,
-      ArrowUp: 1,
-      PageDown: -2,
-      PageUp: 2,
-    };
-    if (e.key in step) go(index + step[e.key]!);
-    else if (e.key === "Home") go(0);
-    else if (e.key === "End") go(PERIODS.length - 1);
-    else return;
-    e.preventDefault();
   };
 
   return (
@@ -254,82 +237,90 @@ export const SeasonBand = ({
         )}
       </div>
 
-      <div
-        ref={rail}
-        role="slider"
-        tabIndex={0}
-        aria-label={t.band.period}
-        aria-valuemin={1}
-        aria-valuemax={PERIODS.length}
-        aria-valuenow={index + 1}
-        aria-valuetext={spoken(bar, band.lat, t)}
-        onKeyDown={onKeyDown}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          fromPointer(e.clientX);
+      {/* A UI SDK slider over the 24 columns: one step per half-month, its
+          thumb exactly one column wide. "edge" alignment puts the thumb's
+          centre at (i + ½)/24 of the track – the middle of column i – and a
+          press lands on the column under the pointer, so the columns and the
+          thumb need no arithmetic of their own. The thumb's range input is
+          what takes focus and what the agent bridge sets. */}
+      <Slider
+        value={index}
+        min={0}
+        max={PERIODS.length - 1}
+        largeStep={2}
+        thumbAlignment="edge"
+        format={(i) => {
+          // Off `band` alone, so the closure outlives a step of the drag.
+          const column = band.bars[i];
+          return column ? spoken(column, band.lat, t) : "";
         }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId))
-            fromPointer(e.clientX);
-        }}
-        className="focus-visible:ring-ring/50 relative flex cursor-pointer touch-none items-stretch rounded-md outline-none focus-visible:ring-2"
+        onValueChange={(v) => go(typeof v === "number" ? v : (v[0] ?? index))}
       >
-        {/* The columns carry no gap of their own: each is exactly 1/24 wide,
-            so the thumb lines up with them at any width. The visual gap is
-            each column's own inset. */}
-        {band.bars.map((b, i) => (
-          <span
-            key={b.period}
-            className="relative flex flex-1 flex-col gap-0.5 px-px"
-          >
-            {i === todayIndex && (
+        {/* Control, columns and track share one grid cell: the track has to
+            be as large as the rail, and UI SDK pins it `position: relative`,
+            so it cannot be laid over the columns absolutely. */}
+        <SliderControl className="grid cursor-pointer touch-none">
+          <div className="col-start-1 row-start-1 flex items-stretch">
+            {/* The columns carry no gap of their own: each is exactly 1/24 wide,
+              so the thumb lines up with them at any width. The visual gap is
+              each column's own inset. */}
+            {band.bars.map((b, i) => (
               <span
-                aria-hidden
-                className="bg-foreground/45 absolute inset-x-px -top-1 h-0.5 rounded-full"
-              />
-            )}
-            <span
-              aria-hidden
-              className="flex h-7 items-end lg:h-10"
-              title={`${periodLabel(b.period, t)}: ${spoken(b, band.lat, t)}`}
-            >
-              <span
-                className="w-full rounded-t-xs"
-                style={{
-                  background:
-                    b.tmax === null
-                      ? "var(--muted)"
-                      : `color-mix(in oklab, var(--temp-warm) ${ramp(b.tmax, lo, hi) * 100}%, var(--temp-cold))`,
-                  height:
-                    b.tmax === null
-                      ? "2%"
-                      : `${MIN_BAR_PCT + (100 - MIN_BAR_PCT) * ramp(b.tmax, lo, hi)}%`,
-                }}
-              />
-            </span>
-            <span
-              aria-hidden
-              className={cn(
-                "h-1.5 rounded-xs lg:h-2",
-                b.grade ? RIBBON[b.grade] : "bg-muted",
-              )}
+                key={b.period}
+                className="relative flex flex-1 flex-col gap-0.5 px-px"
+              >
+                {i === todayIndex && (
+                  <span
+                    aria-hidden
+                    className="bg-foreground/45 absolute inset-x-px -top-1 h-0.5 rounded-full"
+                  />
+                )}
+                <span
+                  aria-hidden
+                  className="flex h-7 items-end lg:h-10"
+                  title={`${periodLabel(b.period, t)}: ${spoken(b, band.lat, t)}`}
+                >
+                  <span
+                    className="w-full rounded-t-xs"
+                    style={{
+                      background:
+                        b.tmax === null
+                          ? "var(--muted)"
+                          : `color-mix(in oklab, var(--temp-warm) ${ramp(b.tmax, lo, hi) * 100}%, var(--temp-cold))`,
+                      height:
+                        b.tmax === null
+                          ? "2%"
+                          : `${MIN_BAR_PCT + (100 - MIN_BAR_PCT) * ramp(b.tmax, lo, hi)}%`,
+                    }}
+                  />
+                </span>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-1.5 rounded-xs lg:h-2",
+                    b.grade ? RIBBON[b.grade] : "bg-muted",
+                  )}
+                />
+                <span aria-hidden className="h-2.5 lg:h-3">
+                  <span
+                    className="bg-chart-4 block w-full rounded-b-xs"
+                    style={{ height: `${b.snowPct ?? 0}%` }}
+                  />
+                </span>
+              </span>
+            ))}
+          </div>
+          <SliderTrack className="pointer-events-none col-start-1 row-start-1">
+            {/* The thumb frames its own column without reaching into its
+                neighbours, so the chosen half-month is readable without hue. */}
+            <SliderThumb
+              aria-label={t.band.period}
+              style={{ width: `${COLUMN_PCT}%` }}
+              className="ring-foreground has-focus-visible:outline-ring/50 h-[calc(100%+--spacing(2))] rounded-md ring-2 ring-inset has-focus-visible:outline-2 has-focus-visible:outline-offset-1"
             />
-            <span aria-hidden className="h-2.5 lg:h-3">
-              <span
-                className="bg-chart-4 block w-full rounded-b-xs"
-                style={{ height: `${b.snowPct ?? 0}%` }}
-              />
-            </span>
-          </span>
-        ))}
-        {/* The thumb frames its own column without reaching into its
-            neighbours, so the chosen half-month is readable without hue. */}
-        <span
-          aria-hidden
-          style={{ left: `${index * COLUMN_PCT}%`, width: `${COLUMN_PCT}%` }}
-          className="ring-foreground pointer-events-none absolute -inset-y-1 rounded-md ring-2 ring-inset"
-        />
-      </div>
+          </SliderTrack>
+        </SliderControl>
+      </Slider>
 
       <div
         aria-hidden

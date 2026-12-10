@@ -31,27 +31,26 @@ and the climate series are missing.
 
 ## Commands
 
-| Command                              | Purpose                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------- |
-| `bun dev`                            | Development server                                                        |
-| `bun run build` / `bun start`        | Production build and server                                               |
-| `bun run typecheck`                  | `next typegen && tsc --noEmit` – the route types first, then the compiler |
-| `bun run lint` / `bun run lint:fix`  | oxlint + oxfmt via ultracite (React Compiler and type-aware rules incl.)  |
-| `bun run seams` / `bun run palette`  | The two repo checks inside `lint`: the adapters, and the sRGB mirror      |
-| `bun run data:build`                 | Fetch routes, elevation profiles, climate → `data/generated/` (resumable) |
-| `bun run data:build --status`        | Show what is still missing and what it costs in Open-Meteo calls          |
-| `bun run data:check`                 | Validate references and completeness of the data                          |
-| `bun run data:locate [slug…]`        | Where a pass point belongs: DEM, road distance, OSM candidates (network)  |
-| `bun run data:photos`                | Wikimedia Commons photos per entity → `data/generated/photos.json`        |
-| `bun run data:openings`              | Opening/closing days of the Swiss passes → `data/generated/openings.json` |
-| `bun run analyze:openings`           | The curated season windows against those opening days (offline)           |
-| `bun run data:schema`                | Re-emit `data/schema/*.schema.json` from `lib/schema.ts`                  |
-| `bun run data:backfill`              | Drain the whole precomputation backlog in hourly batches                  |
-| `bun run test`                       | Unit tests next to the code                                               |
-| `bun run e2e`                        | Build and drive the app in a headless Chrome                              |
-| `bun run docs:diagrams`              | Render the docs' Mermaid blocks to `docs/diagrams/*.svg` (commit them)    |
-| `bun run map:glyphs`                 | Rasterise Inter into MapLibre glyph atlases (committed, rarely needed)    |
-| `bun run ui:init` / `bun run ui:add` | (Re)install the shadcn "mira" preset and components                       |
+| Command                             | Purpose                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| `bun dev`                           | Development server                                                        |
+| `bun run build` / `bun start`       | Production build and server                                               |
+| `bun run typecheck`                 | `next typegen && tsc --noEmit` – the route types first, then the compiler |
+| `bun run lint` / `bun run lint:fix` | oxlint + oxfmt via ultracite (React Compiler and type-aware rules incl.)  |
+| `bun run seams` / `bun run palette` | The two repo checks inside `lint`: the adapters, and the sRGB mirror      |
+| `bun run data:build`                | Fetch routes, elevation profiles, climate → `data/generated/` (resumable) |
+| `bun run data:build --status`       | Show what is still missing and what it costs in Open-Meteo calls          |
+| `bun run data:check`                | Validate references and completeness of the data                          |
+| `bun run data:locate [slug…]`       | Where a pass point belongs: DEM, road distance, OSM candidates (network)  |
+| `bun run data:photos`               | Wikimedia Commons photos per entity → `data/generated/photos.json`        |
+| `bun run data:openings`             | Opening/closing days of the Swiss passes → `data/generated/openings.json` |
+| `bun run analyze:openings`          | The curated season windows against those opening days (offline)           |
+| `bun run data:schema`               | Re-emit `data/schema/*.schema.json` from `lib/schema.ts`                  |
+| `bun run data:backfill`             | Drain the whole precomputation backlog in hourly batches                  |
+| `bun run test`                      | Unit tests next to the code                                               |
+| `bun run e2e`                       | Build and drive the app in a headless Chrome                              |
+| `bun run docs:diagrams`             | Render the docs' Mermaid blocks to `docs/diagrams/*.svg` (commit them)    |
+| `bun run map:glyphs`                | Rasterise Inter into MapLibre glyph atlases (committed, rarely needed)    |
 
 ## Architecture in four sentences
 
@@ -139,7 +138,7 @@ all.
 app/            [lang]/: layout, the explorer layout with the start page and
                 the entity routes, Impressum, Datenschutz, the share images;
                 at the root the metadata routes (icons, manifest, robots, sitemap)
-components/     explorer (state) · map (MapLibre) · sidebar (lists, filters) · panel (detail) · ui (shadcn)
+components/     explorer (state) · map (MapLibre) · sidebar (lists, filters) · panel (detail) · ui (UI SDK parts)
 data/           passes.json, tours.json, towns.json, destinations.json  ← source data, hand-maintained
 data/i18n/en/   the curated prose in English, keyed by slug, hand-checked
 data/generated/ summits, routes, routes-meta, rejected, profiles, climate, photos
@@ -187,7 +186,7 @@ interactivity. Start with [`docs/plans/README.md`](./docs/plans/README.md).
 `.agents/skills/` holds project skills that agents (and people) follow:
 `implement-plan` executes a plan end to end, `curate-data` adds or edits
 passes, tours and towns, `preview-app` builds and screenshots the app headless
-to verify a UI change. Vendored general-purpose skills (shadcn, React,
+to verify a UI change. Vendored general-purpose skills (UI SDK, React,
 composition patterns, code review) sit next to them.
 
 ## Environment variables

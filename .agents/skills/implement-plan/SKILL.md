@@ -20,7 +20,7 @@ second round.
 ## 2. Build
 
 - Follow `AGENTS.md`: German UI strings, English code and comments, colours
-  only via tokens, shadcn base-ui components untouched in `components/ui/`,
+  only via tokens, the look of a part changed once in its `components/ui/` wrapper (UI SDK),
   no manual memoisation (React Compiler), `"use cache"` rules for anything
   that would make a page dynamic, `bun run data:check` after touching
   `data/`.

@@ -49,17 +49,18 @@
       "source": "vercel/next.js",
       "sourceType": "github"
     },
-    "shadcn": {
-      "computedHash": "4a2992a45f22b87b59627d12802e1c8d3e1dd178b0c3011b584732b8a55ca1c4",
-      "skillPath": "skills/shadcn/SKILL.md",
-      "source": "shadcn-ui/ui",
-      "sourceType": "github"
-    },
     "test-audit": {
       "commit": "9f706eab4f0548d3b7db6a1c7d7b384507232365",
       "computedHash": "9880c276bbf112befed37c79b13fa661206c211b4fc17a2012dec9f89fc39bf5",
       "skillPath": ".agents/skills/test-audit/SKILL.md",
       "source": "openclaw/openclaw",
+      "sourceType": "github"
+    },
+    "ui-sdk": {
+      "commit": "b9eb6c018ba99636eca2150f9952285210bf39a9",
+      "computedHash": "5538091cb01d665527d95b848318c7653bce8dcbda85875660f8fe1286ca4c27",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
       "sourceType": "github"
     },
     "vercel-composition-patterns": {

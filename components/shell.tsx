@@ -115,8 +115,8 @@ export const Shell = ({
   /**
    * The detail drawer, in one of two places in the tree.
    *
-   * Base UI takes a drawer rendered inside another drawer as a drawer *on* it:
-   * the one behind scales back, dims and peeks above the one in front, and a
+   * The drawer takes one rendered inside another as a drawer *on* it: the
+   * one behind scales back, dims and peeks above the one in front, and a
    * swipe down on the front one uncovers it. That is exactly what opening a
    * detail from a row means – and what a detail opened from the map must not
    * claim, because there is nothing behind it to go back to. So which parent
@@ -238,6 +238,11 @@ export const Shell = ({
             open={sheet.list.open}
             onClose={() => dispatch({ open: false, type: "list" })}
             snapPoints={LIST_SNAPS}
+            front={
+              sheet.detail.nested && selection !== null
+                ? sheet.detail.snap
+                : null
+            }
             snap={sheet.list.snap}
             onSnapChange={(snap) =>
               dispatch({ sheet: "list", snap, type: "snap" })

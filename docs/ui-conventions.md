@@ -10,22 +10,41 @@ how it is cached lives in [`architecture.md`](./architecture.md).
 
 ## The component layer
 
-### shadcn/ui, style "mira" (`base-mira`)
+### UI SDK parts in the "mira" look
 
-`components/ui/` holds the official components generated from the preset
-(`bun run ui:init`, `bun run ui:add`). They are built on `@base-ui/react`, not
-Radix, so the API differs from older shadcn snippets: `ToggleGroup` takes
-`multiple` instead of `type="multiple"`, `Slider.onValueChange` receives
-`number | number[]`, and button icon sizes are `icon-sm`/`icon-xs`, not
-`iconSm`. Do not edit files in `components/ui/` by hand; domain-specific
-styling (status badges, etc.) goes into the consuming component via
-`className`. Re-running `ui:init` overwrites `app/globals.css`; the domain
-tokens (`--status-open`, `--status-risky`, `--status-closed`, `--tour`,
-`--town`, the strip's `--grade-*` ramp, plus their `@theme inline` lines), the
-`--text-2xs` step below Tailwind's `text-xs`, the MapLibre rules at the end,
-the coarse-pointer font-size rule next to them, the drawer's `@property` rules
-and the sheet-drag rules after it, and the dark-mode setup must be restored
-afterwards.
+`components/ui/` is the component layer: thin wrappers over the headless parts
+of [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`, pinned to one
+exact beta) wearing the classes of shadcn's "mira" preset, which the app was
+first generated from. The wrappers are ours now – there is no generator to
+re-run and nothing overwrites them – so a change to how every button or popover
+looks is made there, once; what one feature needs (status badges, the row's
+current tint) still goes into the consuming component via `className`.
+
+Read the docs of the installed version, not a blog post:
+`node_modules/@ui-sdk/react/docs/llms.txt` lists them, and the `ui-sdk` skill
+(`.agents/skills/ui-sdk`) is the procedure for a part UI SDK does not ship.
+What differs from the Base UI the app was built on:
+
+- State is data attributes: `data-open`/`data-closed`,
+  `data-starting-style`/`data-ending-style` for the transitions,
+  `data-highlighted`, `data-checked`, `data-orientation`. A part keeps its own
+  `data-slot` and overrides one passed to it, so a wrapper marks itself with
+  its own attribute when a parent has to find it (`data-input-group-control`).
+- Popups live in the top layer (`popover="manual"`), so
+  `@ui-sdk/core/layer.css` is imported _before_ Tailwind in `app/globals.css`,
+  and a backdrop needs its size spelled out (`h-dvh w-screen`) – the UA's
+  `[popover]` rules would otherwise shrink it to nothing.
+- Tooltips group without a provider; a hover popover takes `openOnHover` and
+  `delay` on its root, not on the trigger.
+- `render` swaps the element, `renderElement`/`mergeProps` from
+  `@ui-sdk/react/primitive` do it for a wrapper of our own (`ButtonGroup`).
+- A file that exports a component is a client module now; what the server
+  calls (`buttonVariants`) lives beside it in a file without the directive
+  (`components/ui/button-variants.ts`).
+
+oxfmt formats the layer and oxlint lints it like the rest, the React Compiler
+rules included; only `chart.tsx`, the recharts glue with recharts' own
+typings, is left out.
 
 ### Sizes come from the scale, not from pixels
 
@@ -35,6 +54,34 @@ express, such as a `calc()` width or the inset shadow marking the current row.
 The dense map furniture needs one step below `text-xs`, so the scale carries
 `text-2xs` (10 px) as a token – add to the scale rather than reaching for a
 pixel value.
+
+### Every control is a part, so an agent can use it
+
+The page carries an agent bridge (`components/agent-bridge.ts`): UI SDK's
+`createAgent`, started once by the explorer, and its three tools – `snapshot`,
+`query`, `act` – registered through WebMCP for an agent built into the
+browser. The agent reads every part on the page by its accessible name with its
+state ("Zeitraum", value 10; "Filter „Klassiker“ entfernen"; "Col du Galibier
+Westalpen · FR …") and calls the part's own API, so its change runs through
+the same `onValueChange` and `onPressedChange` callbacks – and the same
+`reduce` – as a person's. That costs a few tool calls where reading pixels and
+clicking them costs dozens, and it is the road towards asking the app in
+words which regions suit early October.
+
+It only sees parts. A bare `<button>`, a router link or a `div` with
+`role="slider"` is invisible to it, which is why the season band is a UI SDK
+`Slider` and a list row's main press is `BareButton` – the part without the
+look, from `components/ui/button.tsx`. So: a new
+control is a part, and it has a name – `aria-label`, a `FieldLabel`, or its
+text. One exception is left, knowingly: the elevation profile's cursor
+(`role="slider"` in `components/panel/elevation-profile.tsx`) is a reading aid
+along one ascent, not a setting the explorer decides anything by. Links out
+that are a plain `<a>` (the forecast's source, a photo's licence) stay outside
+the bridge too; a link out that is a part carries `data-agent-confirm`. Everything the explorer offers is undone in one press, so the bridge
+lets every step run except one on a control marked `data-agent-confirm`,
+which stays the person's; `data-agent-hidden` keeps a region out of its view
+altogether. The bridge also sits on `window.__alpenAgent`, which the e2e
+suite drives.
 
 ### Touch targets follow the pointer, not the width
 
@@ -51,7 +98,7 @@ which is why the app has no `<select>` left – the sort picker is a
 touches. There is no `TOUCH_SELECT` beside the other two any more: it grew the
 box of a native select, and this app has not had one for a long time.
 
-### Charts come from the shadcn `chart` component (recharts under the hood)
+### Charts come from the `chart` component (recharts under the hood)
 
 It is the only heavy dependency in the app, so the one chart that uses it
 (`components/panel/climate-chart.tsx`) is pulled in with `next/dynamic` and
@@ -120,8 +167,10 @@ bar is deliberately **relative** – its own coldest half-month to its own
 warmest – because it is for comparing half-months, not for reading a value off
 an axis; the chosen half-month's numbers are spelled out above it. They are
 means over summits of different heights, so nothing calls them "the Alps": the
-legend says "der gezeigten Pässe". Interaction is one `role="slider"`: click or
-drag a column, arrows and Home/End on the keyboard, no stepper buttons. The
+legend says "der gezeigten Pässe". Interaction is one UI SDK `Slider` over the
+24 columns (values 0–23, its thumb one column wide with `thumbAlignment="edge"`
+so it frames the column it stands on): click or drag a column, arrows, Page
+Up/Down by a month and Home/End on the keyboard, no stepper buttons. The
 "heute" tick sits on the rail and a reset button beside the label.
 
 Between the bars, on desktop, the two floating panels: the collapsible sidebar
@@ -173,8 +222,8 @@ buttons are always a `Toggle`. Without a camera or a selection in the hash the
 map opens on the frame the fit button produces, not on a fixed overview.
 
 Below `lg` no panel rests on the map: from the season bar's button, **two**
-independent `MobileSheet`s (`components/mobile-sheet.tsx`, the Base UI `Drawer`
-with `modal={false}` and snap points), the list and the detail, each mounted
+independent `MobileSheet`s (`components/mobile-sheet.tsx`, the UI SDK `Drawer`
+with `modal={false}`, the pointer driver and snap points), the list and the detail, each mounted
 only while it is open and each with its own snap state (`LIST_SNAPS`,
 `DETAIL_SNAPS` in `lib/app-state.ts`, mounted by `components/shell.tsx`).
 The button opens the list; the filters need no sheet, they stand on the map
@@ -199,10 +248,11 @@ labelled `‹ Liste` back button while the list drawer is open behind it, the `�
 when the detail is alone over the map. The panel learns which from the sheet it
 is in (`useSheet().over`), so the two facts a subtree needs about its drawer –
 is it expanded, does it lie on another – travel the one way.
-A drawer sizes itself from `--drawer-snap-point-offset`: the popup is a full
-`100dvh` and padded off at the bottom by that offset **less the inset**, so its
-content box ends at the fold – the inset comes off because the popup's own
-bottom margin has already lifted that much of it below.
+A drawer is as tall as its topmost snap point (`--sheet-top`), **less the
+inset**: UI SDK reads a snap point as a fraction of the viewport and never
+moves a sheet past its own height, so the height is what makes the top snap
+reachable, and the inset comes off because the sheet's own bottom margin has
+already lifted that much of it.
 
 Neither drawer is full-bleed: the preset's own `--drawer-inset` is left alone,
 so a sheet is a rounded card lying on a map that stays visible beside it rather
@@ -212,9 +262,14 @@ arithmetic can read neither a fraction-or-pixels snap point nor a custom
 property.
 
 **Opened from a row, the detail is a drawer _on_ the list, not merely over it.**
-Base UI reads a `Drawer.Root` rendered inside another one as a nested drawer and
-stacks the two – the one behind scales back, dims and peeks above the one in
-front – which is exactly what going back to the list means. A detail opened from
+UI SDK reads a drawer whose trigger stands inside another drawer as nested and
+stacks the two – the one behind carries `data-nested-open` and a
+`--drawer-stack` that grows while the front one opens; it scales back and dims
+with that value and, on the attribute, moves to just above the one in front
+(`--front-offset`, from the `front` snap the shell hands it) – which is exactly what going back to the list means. Our
+drawers are opened by the state, not by a trigger, so the detail's `Drawer`
+takes `nested` and renders a hidden trigger inside the list's sheet: without
+it the library has nothing to find the parent by, and the two simply overlap. A detail opened from
 the map must not claim that, because there is nothing behind it, so the same
 `detailSheet` element is rendered under one of two parents, decided at the tap
 (`sheet.detail.nested`, set by the `select` case of `reduce`) and then left
@@ -224,11 +279,11 @@ a mounted drawer between trees would remount it anyway.
 **The content does not scroll until the sheet is at its topmost snap point**
 (`useSheet().expanded`, read by the detail panel's scroller and the sidebar's
 list container). The drag and the scroll are the same gesture, so something has to
-arbitrate, and Base UI arbitrates the way the platform does: a touch that starts
-inside a scroll container may swipe the sheet _down_ from the scroll top, but a
-drag _up_ always goes to the scroller. On a detail sheet whose top half is a
-photo that left the 20 px grabber as the only way to enlarge it – every other
-pixel scrolled the text instead. Locking the scroll removes the ambiguity rather
+arbitrate, and the drawer's own arbitration (`expandOnScroll`) only sees a
+scroll container it can reach: one nested deeper, or a carousel that scrolls
+sideways, still takes a drag up. On a detail sheet whose top half is a photo
+that left the 20 px grabber as the only way to enlarge it – every other pixel
+scrolled the text instead. Locking the scroll removes the ambiguity rather
 than carving the sheet into regions that behave differently: below the top snap
 point there is no scroll container at all, so the whole sheet is a handle and
 the gesture that enlarges it is the same one everywhere on it; once it is up,
@@ -337,8 +392,8 @@ switch reading "off". An entity's identity is `entityKey`
 
 There is no theme toggle and no `next-themes`; the dark tokens sit in a
 `prefers-color-scheme` media query and Tailwind's default `dark:` variant is
-used. Delete the `@custom-variant dark (&:is(.dark *))` line that `ui:init`
-writes.
+used. Never add the `@custom-variant dark (&:is(.dark *))` line shadcn's
+generator used to write.
 
 ## The filters and the sidebar
 
@@ -503,7 +558,7 @@ town opens the areas' tab.
 
 ### What the drawer derives from the drag stays on the drawer
 
-Dragging the bottom sheet stuttered on a phone with the 201 roads in it and
+Dragging the bottom sheet (then a Base UI drawer in shadcn's preset) stuttered on a phone with the 201 roads in it and
 not with the 48 towns or the 9 tours, and the cause was six custom properties.
 Base UI writes the finger's position to the drawer's popup on every frame of a
 drag (`--drawer-swipe-movement-y`) and registers that property with
@@ -515,15 +570,16 @@ value is handed to every element under the popup, sixty times a second: the
 whole list restyled per frame, at a price set by the number of elements in it
 (9,027 under the roads, 1,572 under the towns, 455 under the tours).
 
-`app/globals.css` therefore registers the six derived properties
-(`--translate-x`, `--translate-y`, `--stack-progress`, `--stack-peek-offset`,
-`--stack-scale`, `--stack-shrink`) as non-inheriting too. Only the popup reads
-them, in its own `transform`, so nothing below misses them. `syntax: "*"`
-without an initial value keeps `var(--translate-x, 0px)` falling back as it
-did; `--bleed` and `--peek` stay plain, because they never change and the
-popup's `::after` reads `--bleed` by inheritance. The rules live in the
-stylesheet because `components/ui/` is generated – and whoever regenerates it
-checks that a new preset has not added a derived property the drag changes.
+`app/globals.css` therefore registered the six derived properties as
+non-inheriting too, and that is the rule that outlived Base UI. UI SDK's drawer
+registers every value it writes while the finger moves (`--drawer-progress`,
+`--drawer-stack` and the rest) as `inherits: false` itself, so the six
+`@property` rules left the stylesheet with the preset that needed them. What
+stays binding is the method behind them: a custom property that changes with
+the drag is registered non-inheriting, whoever derives it – and the two the
+sheet adds of its own (`--sheet-top`, `--front-offset` in
+`components/mobile-sheet.tsx`) are constant while the finger is down, which is
+why they may stay plain.
 
 Measured on the built page at 390 × 844 under 4× CPU throttling, one touch
 drag of 90 moves (headless Chromium):
@@ -598,16 +654,15 @@ the twenty rows on screen – and was read as "the row count is not the story".
 On the phone the row count _was_ the story, so that reading is not repeated
 here; the three rules stand on what each of them removes:
 
-- **The content box may not resize while the finger is down.** The sheet's
-  padding reads `--drawer-swipe-movement-y`, which is written on every frame of
-  a drag, so the box – and every scroll container in it – was re-laid-out sixty
-  times a second. While `data-swiping` is set the padding is zero, the one
-  value that can never end the box short of the fold however far the sheet is
-  pulled; what reaches past the fold is clipped anyway. Measured with the
-  restyle still in place: 162 layouts per drag dropped to 19, and the tours'
-  whole drag from 16.5 s to 9.8 s of task time. With the properties registered
-  the same drag lays out 22 times either way – the restyle was what turned a
-  padding into a relayout of everything under it.
+- **The content box may not resize while the finger is down.** Under Base UI
+  the sheet's padding read `--drawer-swipe-movement-y`, written on every frame
+  of a drag, so the box – and every scroll container in it – was re-laid-out
+  sixty times a second; zeroing it while `data-swiping` was set took 162
+  layouts per drag to 19, and the tours' whole drag from 16.5 s to 9.8 s of
+  task time. The UI SDK sheet has no such padding: its height is fixed by its
+  topmost snap point (`--sheet-top`) and the drag only moves it, so the box
+  never changes size during a gesture. Keep it that way – nothing in the sheet
+  may size itself from a value the drag writes.
 - **No backdrop filter during the gesture.** A blurred backdrop is produced
   again whenever what is in front of it moves, and a dragged sheet moves across
   all four glass surfaces. For the length of the drag they are the opaque
