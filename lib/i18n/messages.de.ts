@@ -86,9 +86,9 @@ export const de = {
       "Dezember",
     ],
   },
-  /** The bookmark toggle, named after what it keeps – in a row and on the panel. */
   /** The close control of a dialog, for screen readers. */
   dialog: { close: "Schließen" },
+  /** The bookmark toggle, named after what it keeps – in a row and on the panel. */
   favorite: {
     save: "{name} merken",
     unsave: "{name} nicht mehr merken",

@@ -1,7 +1,8 @@
 "use client";
 
 import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type * as React from "react";
 
@@ -27,21 +28,19 @@ const toggleVariants = cva(
   },
 );
 
-function Toggle({
+const Toggle = ({
   className,
   variant = "default",
   size = "default",
   ...props
 }: Omit<React.ComponentProps<typeof TogglePrimitive>, "className"> & {
   className?: string;
-} & VariantProps<typeof toggleVariants>) {
-  return (
-    <TogglePrimitive
-      data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
-      {...props}
-    />
-  );
-}
+} & VariantProps<typeof toggleVariants>) => (
+  <TogglePrimitive
+    data-slot="toggle"
+    className={cn(toggleVariants({ variant, size, className }))}
+    {...props}
+  />
+);
 
 export { Toggle };

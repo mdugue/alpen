@@ -7,20 +7,18 @@ import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { Styled } from "@/components/ui/styled";
 
-function Button({
+const Button = ({
   className,
   variant = "default",
   size = "default",
   ...props
-}: Styled<typeof ButtonPrimitive> & VariantProps<typeof buttonVariants>) {
-  return (
-    <ButtonPrimitive
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  );
-}
+}: Styled<typeof ButtonPrimitive> & VariantProps<typeof buttonVariants>) => (
+  <ButtonPrimitive
+    data-slot="button"
+    className={cn(buttonVariants({ variant, size, className }))}
+    {...props}
+  />
+);
 
 /**
  * The part without the look, for a control that draws itself (a list row, a

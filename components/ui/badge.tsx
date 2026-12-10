@@ -1,5 +1,7 @@
-import { type RenderProp, renderElement } from "@ui-sdk/react/primitive";
-import { cva, type VariantProps } from "class-variance-authority";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { RenderProp } from "@ui-sdk/react/primitive";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type * as React from "react";
 
@@ -26,15 +28,15 @@ const badgeVariants = cva(
   },
 );
 
-function Badge({
+const Badge = ({
   className,
   variant = "default",
   render,
   ...props
 }: React.ComponentProps<"span"> & {
   render?: RenderProp;
-} & VariantProps<typeof badgeVariants>) {
-  return renderElement(
+} & VariantProps<typeof badgeVariants>) =>
+  renderElement(
     "span",
     {
       "data-slot": "badge",
@@ -44,6 +46,5 @@ function Badge({
     },
     render,
   );
-}
 
 export { Badge };

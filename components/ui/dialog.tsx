@@ -15,23 +15,22 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import type { Styled } from "@/components/ui/styled";
 
-function Dialog(props: React.ComponentProps<typeof DialogPrimitive>) {
-  return <DialogPrimitive {...props} />;
-}
+const Dialog = DialogPrimitive;
 
-function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
-  return (
-    <DialogBackdrop
-      className={cn(
-        "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 m-0 h-dvh w-screen max-w-none border-0 bg-black/80 p-0 duration-100 supports-backdrop-filter:backdrop-blur-xs",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+const DialogOverlay = ({
+  className,
+  ...props
+}: Styled<typeof DialogBackdrop>) => (
+  <DialogBackdrop
+    className={cn(
+      "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 m-0 h-dvh w-screen max-w-none border-0 bg-black/80 p-0 duration-100 supports-backdrop-filter:backdrop-blur-xs",
+      className,
+    )}
+    {...props}
+  />
+);
 
-function DialogContent({
+const DialogContent = ({
   className,
   children,
   closeLabel,
@@ -43,71 +42,63 @@ function DialogContent({
    * knowledge base renders dialogs outside the explorer's words.
    */
   closeLabel: string;
-}) {
-  return (
-    <>
-      <DialogOverlay />
-      <DialogContentPrimitive
-        className={cn(
-          "bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 m-0 grid max-h-none w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 text-xs/relaxed ring-1 duration-100 outline-none sm:max-w-sm",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-
-        <DialogClosePrimitive
-          render={
-            <Button
-              variant="ghost"
-              className="absolute top-2 right-2"
-              size="icon-sm"
-            />
-          }
-        >
-          <XIcon />
-          <span className="sr-only">{closeLabel}</span>
-        </DialogClosePrimitive>
-      </DialogContentPrimitive>
-    </>
-  );
-}
-
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-1", className)}
-      {...props}
-    />
-  );
-}
-
-function DialogTitle({
-  className,
-  ...props
-}: Styled<typeof DialogTitlePrimitive>) {
-  return (
-    <DialogTitlePrimitive
-      className={cn("font-heading text-sm font-medium", className)}
-      {...props}
-    />
-  );
-}
-
-function DialogDescription({
-  className,
-  ...props
-}: Styled<typeof DialogDescriptionPrimitive>) {
-  return (
-    <DialogDescriptionPrimitive
+}) => (
+  <>
+    <DialogOverlay />
+    <DialogContentPrimitive
       className={cn(
-        "text-muted-foreground *:[a]:hover:text-foreground text-xs/relaxed *:[a]:underline *:[a]:underline-offset-3",
+        "bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 m-0 grid max-h-none w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 text-xs/relaxed ring-1 duration-100 outline-none sm:max-w-sm",
         className,
       )}
       {...props}
-    />
-  );
-}
+    >
+      {children}
+
+      <DialogClosePrimitive
+        render={
+          <Button
+            variant="ghost"
+            className="absolute top-2 right-2"
+            size="icon-sm"
+          />
+        }
+      >
+        <XIcon />
+        <span className="sr-only">{closeLabel}</span>
+      </DialogClosePrimitive>
+    </DialogContentPrimitive>
+  </>
+);
+
+const DialogHeader = ({ className, ...props }: React.ComponentProps<"div">) => (
+  <div
+    data-slot="dialog-header"
+    className={cn("flex flex-col gap-1", className)}
+    {...props}
+  />
+);
+
+const DialogTitle = ({
+  className,
+  ...props
+}: Styled<typeof DialogTitlePrimitive>) => (
+  <DialogTitlePrimitive
+    className={cn("font-heading text-sm font-medium", className)}
+    {...props}
+  />
+);
+
+const DialogDescription = ({
+  className,
+  ...props
+}: Styled<typeof DialogDescriptionPrimitive>) => (
+  <DialogDescriptionPrimitive
+    className={cn(
+      "text-muted-foreground *:[a]:hover:text-foreground text-xs/relaxed *:[a]:underline *:[a]:underline-offset-3",
+      className,
+    )}
+    {...props}
+  />
+);
 
 export { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle };

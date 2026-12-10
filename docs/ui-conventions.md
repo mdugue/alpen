@@ -42,8 +42,9 @@ What differs from the Base UI the app was built on:
   calls (`buttonVariants`) lives beside it in a file without the directive
   (`components/ui/button-variants.ts`).
 
-oxfmt formats the layer like the rest; oxlint still skips it, because the
-wrappers keep the preset's shape (function declarations, cva variants).
+oxfmt formats the layer and oxlint lints it like the rest, the React Compiler
+rules included; only `chart.tsx`, the recharts glue with recharts' own
+typings, is left out.
 
 ### Sizes come from the scale, not from pixels
 
@@ -72,7 +73,11 @@ It only sees parts. A bare `<button>`, a router link or a `div` with
 `Slider` and a list row's main press is `BareButton` – the part without the
 look, from `components/ui/button.tsx`. So: a new
 control is a part, and it has a name – `aria-label`, a `FieldLabel`, or its
-text. Everything the explorer offers is undone in one press, so the bridge
+text. One exception is left, knowingly: the elevation profile's cursor
+(`role="slider"` in `components/panel/elevation-profile.tsx`) is a reading aid
+along one ascent, not a setting the explorer decides anything by. Links out
+that are a plain `<a>` (the forecast's source, a photo's licence) stay outside
+the bridge too; a link out that is a part carries `data-agent-confirm`. Everything the explorer offers is undone in one press, so the bridge
 lets every step run except one on a control marked `data-agent-confirm`,
 which stays the person's; `data-agent-hidden` keeps a region out of its view
 altogether. The bridge also sits on `window.__alpenAgent`, which the e2e

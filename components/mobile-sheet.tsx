@@ -128,7 +128,11 @@ interface Props {
   open: boolean;
   /** A swipe down past the lowest snap point, or Escape: the sheet goes away. */
   onClose: () => void;
-  /** Lowest first, at least two; a tap on the handle moves to the next one. */
+  /**
+   * Lowest first, at least two; a tap on the handle moves to the next one.
+   * Fractions of the viewport only: the sheet's height and `--front-offset`
+   * are `dvh` arithmetic, where `sheetCover` would also take pixels.
+   */
   snapPoints: readonly [number, number, ...number[]];
   snap: number;
   onSnapChange: (snap: number) => void;

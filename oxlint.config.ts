@@ -110,12 +110,10 @@ export default defineConfig({
   extends: [core, react, next, nextJsPlugins, jsPlugins],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
-    // The component layer: UI SDK parts wearing the "mira" classes. It keeps
-    // the shape the shadcn preset first gave it (function declarations, cva
-    // variants, recharts' own typings in `chart.tsx`), which the preset's
-    // rules reject wholesale; formatted like the rest, linted once it is
-    // rewritten in the project's idiom.
-    "components/ui",
+    // The recharts glue the chart component came with: its typings are
+    // recharts' own (`any` payloads, index keys), and it is loaded through
+    // `next/dynamic` by its one user. The rest of `components/ui` is linted.
+    "components/ui/chart.tsx",
     // A farm of symlinks into `.agents/skills`, so Claude Code finds the
     // project's skills where it looks for them. oxlint follows the links, so
     // without this every skill is linted twice under two names – and the
