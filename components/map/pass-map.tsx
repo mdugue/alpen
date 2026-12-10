@@ -388,14 +388,10 @@ export const PassMap = ({
    * values changed.
    */
   const appliedEnv = useRef<MapEnv | null>(null);
-  // Callbacks are needed in map event handlers that are only registered
-  // during setup; refs keep them current without rebuilding the map.
-  const onSelectRef = useRef(onSelect);
-  const onHoverRef = useRef(onHover);
-  useEffect(() => {
-    onSelectRef.current = onSelect;
-    onHoverRef.current = onHover;
-  }, [onSelect, onHover]);
+  // The map's own handlers are registered once, at setup; as effect events
+  // they still call the latest callbacks without rebuilding the map.
+  const select = useEffectEvent((sel: Selection) => onSelect(sel));
+  const reportHover = useEffectEvent((sel: Selection | null) => onHover(sel));
   // A fix can take seconds to arrive; it is framed with the roads drawn then,
   // not with the ones drawn when the button was pressed.
   const drawnPasses = useRef(rows.pass);
@@ -603,7 +599,7 @@ export const PassMap = ({
       // explorer.tsx). Noted before it is dispatched, so the rest of the
       // pointer events in this frame do not repeat it.
       hoveredRef.current = hit;
-      onHoverRef.current(hit);
+      reportHover(hit);
     };
 
     // Hover is a mouse affordance; a finger has none, and a label under it
@@ -649,7 +645,7 @@ export const PassMap = ({
       if (!hit) return;
       pending = setTimeout(() => {
         pending = null;
-        onSelectRef.current(hit);
+        select(hit);
       }, DOUBLE_MS);
     });
     // A mouse announces the double click itself; a tap on a phone may not, and
@@ -755,9 +751,7 @@ export const PassMap = ({
     if (ready) send({ bounds: scene.opening, type: "ready" });
   }, [ready, scene.opening, send]);
 
-  // The selection is the trigger; the boxes are only looked up in it, and a
-  // filtered list must not re-fly the camera – so they are read when the key
-  // changes rather than followed.
+  // Only the selection flies; a filtered list must not re-fly the camera.
   const announceSelection = useEffectEvent((key: string | null) => {
     send({
       key,

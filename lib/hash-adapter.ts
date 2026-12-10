@@ -175,8 +175,7 @@ export const useHashAdapter = (
 
   const { compare, filters, loaded, selection, view } = state;
   const pathSelection = selectionOf(pathname);
-  // The two selections by their keys: what the effects compare and follow,
-  // since a key changes exactly when the selection it is made of does.
+  // Equal keys are what `sameSelection` means.
   const pathKey = pathSelection && entityKey(pathSelection);
   const selectionKey = selection && entityKey(selection);
   // Not while a push is in flight: Next's router treats a `replaceState` from
@@ -194,9 +193,7 @@ export const useHashAdapter = (
   // sight after `load`, and on a link from before the routes, the state is
   // ahead of the path and it is the effect below that brings the path up;
   // dispatching `back` for that mismatch would close what the link opened.
-  //
-  // The path is the trigger. The selection is compared, not followed –
-  // following it is the effect below – so it is read when the path changes.
+  // The selection is only compared here; following it is the effect below.
   const isSelected = useEffectEvent((target: Selection | null) =>
     sameSelection(target, selection),
   );
@@ -218,10 +215,6 @@ export const useHashAdapter = (
   // the push it just made is still on its way the path has not caught up
   // yet – without the guard that re-run pushed the same route again, and
   // again (the CI run of the review fixes hung on exactly that).
-  //
-  // The selection's key and the count are the trigger; the selection itself,
-  // the router and the language are read where the path is compared, in the
-  // same tick.
   const inFlight = useRef<string | null>(null);
   const followSelection = useEffectEvent((target: string, count: number) => {
     if (sameSelection(selectionOf(window.location.pathname), selection)) {
