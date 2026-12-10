@@ -113,9 +113,6 @@ export const Sidebar = (p: SidebarProps) => {
   // flight and the detail drawer sliding in over this very list. The list
   // stays where it is put, so by the time the detail is dismissed the row is
   // where it should be.
-  //
-  // The variant only says how to get there, so it is read when the effect
-  // fires rather than followed.
   const reveal = useEffectEvent((key: string) => {
     lists.current?.querySelector(`[data-row="${key}"]`)?.scrollIntoView({
       behavior: p.variant === "sheet" ? "instant" : "smooth",
