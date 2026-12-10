@@ -3,6 +3,7 @@
 import { Star } from "lucide-react";
 
 import { useT } from "@/components/i18n";
+import { BareButton } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import type { Selection } from "@/lib/app-state";
 import { fill } from "@/lib/i18n";
@@ -132,8 +133,10 @@ export const EntityRow = ({
           )}
         />
       </Toggle>
-      <button
-        type="button"
+      {/* The bare UI SDK button, not the styled one: the row draws itself,
+          and as a part the agent bridge lists it by its name and can press
+          it – selecting a road is the one step every question starts with. */}
+      <BareButton
         data-row={rowId}
         data-roving
         tabIndex={-1}
@@ -150,7 +153,7 @@ export const EntityRow = ({
         <span className="text-muted-foreground mt-0.5 block truncate text-xs">
           {subtitle}
         </span>
-      </button>
+      </BareButton>
       <div className="flex items-center gap-2 pr-3 text-right">
         {aside !== undefined && (
           <div className="flex flex-col items-end gap-0.5 text-xs">{aside}</div>

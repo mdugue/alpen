@@ -57,6 +57,7 @@ friends do that better and the app links out to them.
 | Adapter · web storage                              | `lib/use-stored.ts` (`PREFIX`, `STORAGE`, `useStored`, `useStorageAdapter`, `readStoredState`)                                                                                                                                                                                                                                                                                                                                                      |
 | Adapter · MapLibre                                 | `components/map/apply-scene.ts` (the scene's difference), `components/map/apply-camera.ts` (the camera's commands) and `components/map/apply-environment.ts` (the environment's: base, overlays, scheme, terrain, the corner controls), all three driven from `components/map/pass-map.tsx`                                                                                                                                                         |
 | Adapter · the fetch                                | `lib/use-fetch.ts`, read by `lib/detail-state.ts` for the detail file (the weather arrives with the route, `components/panel/weather.tsx`)                                                                                                                                                                                                                                                                                                          |
+| The agent bridge (WebMCP over the UI SDK parts)    | `components/agent-bridge.ts` (`startAgentBridge`), started from `components/explorer.tsx`; driven by e2e scenario 11                                                                                                                                                                                                                                                                                                                                |
 | The position (a hook beside the adapters)          | `lib/use-geolocation.ts` (`useGeolocation`), asked once on the locate button's press; framed by `locateBounds` (`lib/map-camera.ts`), drawn as `you` in `buildScene`                                                                                                                                                                                                                                                                                |
 | Rideability heuristic                              | `lib/status.ts` (`passVerdict`, the reason ladder `REASON_ORDER`, `Grade`); the 24 half-months of one pass or tour in `passYear`/`tourYear`, computed once by `getYears` (`lib/data.ts`); thresholds in `SIGNALS` (`docs/scales.md`); the sentences in `badgeWord`, `bestText`, `reasonParagraph`, `climateText`, `tourText`, `ladderText`                                                                                                          |
 | The calendar: months, the 24 half-months           | `lib/period.ts` (`PERIODS`, `periodLabel`, `periodIndex`, `periodAt`, `isPeriod`, `todayPeriod`), vocabulary only – the heuristic is one of its readers                                                                                                                                                                                                                                                                                             |
@@ -111,7 +112,7 @@ friends do that better and the app links out to them.
 | Linting, formatting and the repo checks            | `oxlint.config.ts` (the `lib/**` seam rules, narrowed per adapter), `oxfmt.config.ts`, `scripts/check-seams.ts` (`bun run seams`) and `scripts/check-palette.ts` (`bun run palette`), both inside `bun run lint`                                                                                                                                                                                                                                    |
 | Implementation plans                               | `docs/plans/` (index: `docs/plans/README.md`)                                                                                                                                                                                                                                                                                                                                                                                                       |
 | The knowledge base: docs/ published as /wissen     | the pages `app/wissen/` (their own root layout, German only; `wissen.css` for the prose, diagrams and the road sketch); the pure half `lib/docs/` (`routes`, `nav`, `content`, `diagrams`, `sketch`); `scripts/render-diagrams.ts` (`bun run docs:diagrams` → `docs/diagrams/`, committed); the German guide `docs/guide/`                                                                                                                          |
-| Project skills                                     | `.agents/skills/implement-plan`, `curate-data`, `preview-app`                                                                                                                                                                                                                                                                                                                                                                                       |
+| Project skills                                     | `.agents/skills/implement-plan`, `curate-data`, `preview-app`; vendored `ui-sdk`                                                                                                                                                                                                                                                                                                                                                                    |
 | Web-session setup (Bun version, deps)              | `.claude/hooks/session-start.sh`, registered in `.claude/settings.json`                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## The documents
@@ -121,20 +122,20 @@ of the code and the one-line version of every convention; the reasoning behind
 a rule lives in the document it links to. Read the section before changing what
 it governs.
 
-| Document                                           | Read it when you want to know                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [`docs/data-pipeline.md`](docs/data-pipeline.md)   | where a number comes from: the sources, what each command asks and writes, the states |
-| [`docs/data-model.md`](docs/data-model.md)         | what a field means, how the schemas are used, what the route quality gate checks      |
-| [`docs/scales.md`](docs/scales.md)                 | the 1–5 scales, the status ladder and its thresholds, the reach bands                 |
-| [`docs/destinations.md`](docs/destinations.md)     | what a destination is, what its circle decides, how it is drawn                       |
-| [`docs/ui-conventions.md`](docs/ui-conventions.md) | how the interface is built: components, layout, sidebar, detail panel                 |
-| [`docs/map-rendering.md`](docs/map-rendering.md)   | the camera, the layer stack, hit testing, colours, the basemap                        |
-| [`docs/architecture.md`](docs/architecture.md)     | what the page ships, how it is cached, the one dynamic route, the toolchain           |
-| [`docs/plans/README.md`](docs/plans/README.md)     | what to build next, in which order, and what is already done                          |
-| [`docs/roadmap.md`](docs/roadmap.md)               | what lies beyond the plans                                                            |
-| [`docs/handover.md`](docs/handover.md)             | how the app came out of the HTML prototype (history, not current state)               |
-| [`README.md`](README.md)                           | quick start, the commands, the environment variables, deployment                      |
-| [`.agents/skills/`](.agents/skills/)               | the procedures: `implement-plan`, `curate-data`, `preview-app`                        |
+| Document                                           | Read it when you want to know                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [`docs/data-pipeline.md`](docs/data-pipeline.md)   | where a number comes from: the sources, what each command asks and writes, the states  |
+| [`docs/data-model.md`](docs/data-model.md)         | what a field means, how the schemas are used, what the route quality gate checks       |
+| [`docs/scales.md`](docs/scales.md)                 | the 1–5 scales, the status ladder and its thresholds, the reach bands                  |
+| [`docs/destinations.md`](docs/destinations.md)     | what a destination is, what its circle decides, how it is drawn                        |
+| [`docs/ui-conventions.md`](docs/ui-conventions.md) | how the interface is built: components, layout, sidebar, detail panel                  |
+| [`docs/map-rendering.md`](docs/map-rendering.md)   | the camera, the layer stack, hit testing, colours, the basemap                         |
+| [`docs/architecture.md`](docs/architecture.md)     | what the page ships, how it is cached, the one dynamic route, the toolchain            |
+| [`docs/plans/README.md`](docs/plans/README.md)     | what to build next, in which order, and what is already done                           |
+| [`docs/roadmap.md`](docs/roadmap.md)               | what lies beyond the plans                                                             |
+| [`docs/handover.md`](docs/handover.md)             | how the app came out of the HTML prototype (history, not current state)                |
+| [`README.md`](README.md)                           | quick start, the commands, the environment variables, deployment                       |
+| [`.agents/skills/`](.agents/skills/)               | the procedures: `implement-plan`, `curate-data`, `preview-app` (and vendored `ui-sdk`) |
 
 `CLAUDE.md` is a symlink to this file; there is no second copy to keep in sync.
 
@@ -154,20 +155,28 @@ The component layer, the layout, the sidebar, the detail panel.
   A component asks `useT()`, which the layout feeds one language's words;
   only the server, the scripts and the tests import a dictionary.
   → [why](docs/ui-conventions.md#every-word-has-one-home-and-it-is-not-the-component)
-- **shadcn/ui, style "mira" (`base-mira`).** `components/ui/` is generated from
-  the preset; never hand-edit it, and restore the domain tokens after
-  `ui:init`.
-  → [why](docs/ui-conventions.md#shadcnui-style-mira-base-mira)
+- **UI SDK parts in the "mira" look.** `components/ui/` wraps the headless
+  `@ui-sdk/react` parts (one exact beta) in the classes shadcn's "mira" preset
+  gave the app; the wrappers are ours, so a look changes there, once. Read the
+  installed docs (`node_modules/@ui-sdk/react/docs/llms.txt`) and the `ui-sdk`
+  skill, not a blog post.
+  → [why](docs/ui-conventions.md#ui-sdk-parts-in-the-mira-look)
+- **Every control is a part, so an agent can use it.** The agent bridge
+  (`components/agent-bridge.ts`, WebMCP) reads and drives UI SDK parts by
+  their accessible names, so a control is a part with a name – not a bare
+  `<button>` or a `role` on a `div` – and a step only a person may take
+  carries `data-agent-confirm`.
+  → [why](docs/ui-conventions.md#every-control-is-a-part-so-an-agent-can-use-it)
 - **Sizes come from the scale, not from pixels.** Tailwind steps only; the
   scale carries `text-2xs` for the dense map furniture.
   → [why](docs/ui-conventions.md#sizes-come-from-the-scale-not-from-pixels)
 - **Touch targets follow the pointer, not the width.** 16 px on a coarse
   pointer, boxes grown to match – which is why the app has no `<select>` left.
   → [why](docs/ui-conventions.md#touch-targets-follow-the-pointer-not-the-width)
-- **Charts come from the shadcn `chart` component (recharts under the hood).**
+- **Charts come from the `chart` component (recharts under the hood).**
   recharts is the only heavy dependency, so the one chart that uses it is
   `next/dynamic`.
-  → [why](docs/ui-conventions.md#charts-come-from-the-shadcn-chart-component-recharts-under-the-hood)
+  → [why](docs/ui-conventions.md#charts-come-from-the-chart-component-recharts-under-the-hood)
 - **The map is the page, and the shell is over it.** The map fills the viewport
   at every width; what is not map is a translucent surface on top of it – a
   header carrying one sentence, a season bar carrying the band, two floating
@@ -200,11 +209,12 @@ The component layer, the layout, the sidebar, the detail panel.
   behind tabs in the fixed header, the towns under their area; each list's
   map switch rides in its own toolbar.
   → [why](docs/ui-conventions.md#one-list-at-a-time-chosen-by-a-tab-row)
-- **What the drawer derives from the drag stays on the drawer.** The preset
-  computes `--translate-x`/`-y` and four `--stack-*` values (`-progress`,
-  `-peek-offset`, `-scale`, `-shrink`) in inherited custom properties, so every drag frame restyled the whole list; `app/globals.css`
-  registers them `inherits: false`. Check them after `ui:init`, and compare a
-  stutter on the device, one change per build.
+- **What the drawer derives from the drag stays on the drawer.** A custom
+  property that changes with the finger is registered `inherits: false`, or
+  every drag frame restyles the whole list; UI SDK does so for its own
+  `--drawer-*` values, and what the sheet adds (`--sheet-top`,
+  `--front-offset`) is constant during a drag. Compare a stutter on the
+  device, one change per build.
   → [why](docs/ui-conventions.md#what-the-drawer-derives-from-the-drag-stays-on-the-drawer)
 - **A long list comes in blocks of ten.** Rows and blocks are
   `content-visibility` subtrees that are skipped while off screen (`RowList`),

@@ -282,7 +282,7 @@ export const FilterBar = ({
         "-m-1.5 flex w-fit max-w-[calc(100%+0.75rem)] items-center gap-1.5 overflow-x-auto p-1.5",
         "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       )}
-      data-base-ui-swipe-ignore
+      data-drawer-no-drag
     >
       {tokens.map(({ key, label, muted }) => (
         <Token

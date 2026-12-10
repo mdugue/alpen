@@ -29,9 +29,9 @@ import { useStored } from "@/lib/use-stored";
  * `Popover`, not a `Tooltip`: the detail panel is the one place a phone
  * reaches this app most, and a hover-only disclosure is simply unreachable
  * with a finger. `openOnHover` still opens it on hover with a mouse, exactly
- * like a tooltip would, because Base UI's own hover interaction is
- * `mouseOnly` and stands down once the current open state came from a touch
- * press – so the one trigger serves both without a media query of our own.
+ * like a tooltip would, because the popover's hover opening answers only a
+ * mouse or pen and a touch press opens it as a press – so the one trigger
+ * serves both without a media query of our own.
  * There is no second kind of disclosure here: the scales dialog is reachable
  * from the sidebar footer, so a header never opens one.
  *
@@ -88,10 +88,8 @@ export const Section = ({
           />
         </CollapsibleTrigger>
         {info && (
-          <Popover>
+          <Popover delay={400} openOnHover>
             <PopoverTrigger
-              delay={400}
-              openOnHover
               render={
                 <Button
                   aria-label={fill(t.panel.section.sourceHint, { title })}

@@ -189,7 +189,7 @@ export const Sidebar = (p: SidebarProps) => {
               enterKeyHint="search"
               spellCheck={false}
               value={p.filters.query}
-              onChange={(e) => set("query", e.target.value)}
+              onValueChange={(v) => set("query", v)}
               placeholder={t.sidebar.searchPlaceholder}
               aria-label={t.sidebar.search}
               className="h-full [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
@@ -325,6 +325,7 @@ export const Sidebar = (p: SidebarProps) => {
               variant="outline"
               size="sm"
               className="ml-auto"
+              data-agent-confirm={t.agent.leaves}
               render={
                 <a
                   href={SUPPORT_URL}
@@ -333,7 +334,6 @@ export const Sidebar = (p: SidebarProps) => {
                   title={t.sidebar.footer.supportTitle}
                 />
               }
-              nativeButton={false}
             >
               <Coffee data-icon="inline-start" aria-hidden />
               {t.sidebar.support}

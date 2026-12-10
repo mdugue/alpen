@@ -11,6 +11,10 @@ import type { de } from "./messages.de";
 
 /** The English words, held to the German file's layout by the type and to its placeholders by a test. */
 export const en = {
+  agent: {
+    leaves: "Opens a page outside this app in a new tab",
+    locate: "Asks the browser for this person's location",
+  },
   backToMap: "Back to the map",
   band: {
     backToToday: "Back to today ({label})",
@@ -47,6 +51,7 @@ export const en = {
       "December",
     ],
   },
+  dialog: { close: "Close" },
   favorite: {
     save: "Save {name}",
     unsave: "Remove {name} from favourites",

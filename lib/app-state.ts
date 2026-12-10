@@ -507,7 +507,7 @@ export interface SheetState {
     snap: number;
     /**
      * Whether the detail drawer belongs *inside* the list drawer – which is
-     * how Base UI is told to stack the two, the list scaling back and peeking
+     * how the drawer is told to stack the two, the list scaling back and peeking
      * above the detail in front of it.
      *
      * It is decided when the selection is made and then left alone: what is

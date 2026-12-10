@@ -116,10 +116,10 @@ export const PhotoCarousel = ({
     );
 
   return (
-    <Carousel aria-label={t.panel.photos.label} opts={{ duration: 18 }}>
-      <CarouselContent className="ml-0">
+    <Carousel aria-label={t.panel.photos.label}>
+      <CarouselContent>
         {photos.map((photo, i) => (
-          <CarouselItem className="pl-0" key={photo.src}>
+          <CarouselItem key={photo.src}>
             <figure className="bg-muted relative overflow-hidden">
               {photo.blur && (
                 <div

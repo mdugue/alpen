@@ -318,7 +318,7 @@ export class Page {
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`,
     );
     if (!box) throw new Error(`No ${selector} with the text "${text}"`);
-    // A native click: the Base UI components listen for pointer events, which
+    // A native click: the UI SDK parts listen for pointer events, which
     // a programmatic element.click() would not produce.
     await this.view.click(box.x, box.y);
   }
