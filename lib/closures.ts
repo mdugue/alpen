@@ -29,6 +29,9 @@ export const CLOSURE_WINDOW_S = 30 * 60;
 
 /** After a failure, how long this instance stops asking (see `lib/weather.ts`). */
 const COOL_DOWN_S = 120;
+
+/** How long one request may take before it counts as a failure. */
+const FETCH_TIMEOUT_MS = 10_000;
 let coolDownUntil = 0;
 
 /** Every Swiss pass's reported state, keyed by the site's slug. */
@@ -44,8 +47,11 @@ export const liveClosures = async (): Promise<Record<string, LiveClosure>> => {
 
   if (Date.now() < coolDownUntil) throw new Error("alpen-paesse.ch pausiert");
   try {
+    // A host that hangs would hold the pass page's slot open until the
+    // platform gives up; ten seconds is ample for one HTML page.
     const res = await fetch(alpenPaesseHref(""), {
       headers: { "User-Agent": `${SITE_NAME.toLowerCase()}/1.0` },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`alpen-paesse.ch ${res.status}`);
     const cards = parseClosureCards(await res.text());

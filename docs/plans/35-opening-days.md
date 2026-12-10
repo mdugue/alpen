@@ -62,7 +62,7 @@ alpen-paesse.ch overview ──liveClosures (30 min cache)──▶ the line ove
 ## The comparison (December 2026)
 
 18 passes × 24 half-months, curated window against the record, both read the
-way the heuristic reads them:
+way the heuristic reads them, before the windows were corrected:
 
 | measured ↓ / curated → | closed | edge | open |
 | ---------------------- | -----: | ---: | ---: |
@@ -72,7 +72,9 @@ way the heuristic reads them:
 
 87 % agreed; the openings were right on average, the closings 1.3
 half-months early. The Lukmanier is kept open all year. All 18 windows and
-the Lukmanier are corrected to the record in the same change.
+the Lukmanier are corrected to the record in the same change, so
+`bun run analyze:openings` now prints 97 % – the rest is the edge
+half-months a window of whole half-months cannot draw.
 
 ## Acceptance
 
