@@ -76,7 +76,8 @@ interface Query {
   favoritesOnly: boolean;
   isFavorite: ListInputs["isFavorite"];
   /** Whether the drive chip lets this entity through (`withinDrive`). */
-  near: (kind: EntityKind, slug: string) => boolean;
+  /** Whether an entity passes the drive chip (`withinDrive`). */
+  drives: (kind: EntityKind, slug: string) => boolean;
   w: Messages;
 }
 
@@ -86,10 +87,10 @@ const query = (
 ): Query => {
   const q = filters.query.trim();
   return {
+    drives: (kind, slug) => withinDrive(drive, filters.maxDrive, kind, slug),
     favoritesOnly: filters.favoritesOnly,
     isFavorite,
     matches: q ? matcher(q) : () => true,
-    near: (kind, slug) => withinDrive(drive, filters.maxDrive, kind, slug),
     w,
   };
 };
@@ -161,7 +162,7 @@ const passMatches = (
   // reaches a tour.
   if (!filters.tags.every((t) => pass.tags?.includes(t))) return false;
   if (q.favoritesOnly && !q.isFavorite("pass", pass.slug)) return false;
-  if (!q.near("pass", pass.slug)) return false;
+  if (!q.drives("pass", pass.slug)) return false;
   return q.matches(passHaystack(pass, q.w));
 };
 
@@ -179,7 +180,7 @@ const tourMatches = (
   if (!filters.tourTypes.includes(tour.type)) return false;
   // "Termin im Zeitraum": the event day, not the roads, answers it.
   if (filters.onDate && tour.when !== filters.period) return false;
-  if (!q.near("tour", tour.slug)) return false;
+  if (!q.drives("tour", tour.slug)) return false;
   const own = tour.passes
     .map((s) => passes.get(s))
     .filter((p) => p !== undefined);
@@ -449,7 +450,7 @@ export const buildTownRows = (
     if (q.favoritesOnly && !favorite) continue;
     const range = townRanges[town.slug];
     if (!inRanges(filters, range)) continue;
-    if (!q.near("town", town.slug)) continue;
+    if (!q.drives("town", town.slug)) continue;
     if (!q.matches(townHaystack(town, range, inputs.w))) continue;
     rows.push({ areas: townAreas[town.slug] ?? [], favorite, range, town });
   }
@@ -501,7 +502,7 @@ export const buildDestinationRows = (
     if (!own) continue;
     const range = rangeOfRoads(own.passes, passes);
     if (!inRanges(filters, range)) continue;
-    if (!q.near("destination", destination.slug)) continue;
+    if (!q.drives("destination", destination.slug)) continue;
     const baseTowns = destination.baseTowns
       .map((slug) => towns.get(slug))
       .filter((t) => t !== undefined);

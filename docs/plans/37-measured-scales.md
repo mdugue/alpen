@@ -26,16 +26,16 @@ now shows, beside each, what the data says:
 ## Design
 
 ```
-profiles.json ───────────────────────────┐
-                                         ├─ detail file ─▶ measuredDifficulty / measuredTraffic (lib/measured.ts)
-routes.json ─data:roadclass (OSM)─▶ road-classes.json ┘        └─▶ PassModel.sentences.measured ─▶ the rating block
+profiles.json ─────────────────────────────▶ detail file (profiles) ─▶ measuredDifficulty ─┐
+routes.json ─data:roadclass (OSM)─▶ road-classes.json ─roadKind─▶ detail file (roadKind) ──┤
+                                         PassModel.sentences.measured ─▶ the rating block ◀┘
 ```
 
 - **Difficulty** is the Fiets index H²/(D·10) + max(0, (T − 1000)/1000) of
   the net rise, the measure climbbybike ranks by. Its four cuts
   `FIETS_LEVELS = [1, 3, 6, 10.5]` were fitted against the editorial scale
-  (`bun run analyze:scales`): over 610 roads the two agree for 62 %, are one
-  level apart for 36 % and two or more for 2 %. A floor from the steepest
+  (`bun run analyze:scales`): over 610 roads the two agree for 63 %, are one
+  level apart for 35 % and two or more for 2 %. A floor from the steepest
   kilometre was tried and made it worse (42–54 % equal): `maxKmGradient`
   over the DEM is noisy, so the short walls (Mur de Huy, Muro di Sormano)
   stay the index's known blind spot – which is what the label says.
@@ -47,9 +47,9 @@ routes.json ─data:roadclass (OSM)─▶ road-classes.json ┘        └─▶
   tertiary 2, the rest 1); the panel names the kind the road mostly is, so
   the raw value stays beside the derived one. A class says what a road is
   built for, not how many cars use it on a Sunday in July – another reason
-  it stays "abgeleitet". Over the 64 classics the level from the classes
-  equals the editorial one for 39 %, is one level off for 53 % and two or
-  more for 8 %: the Bonette is a French D road (secondary, 3) with almost no
+  it stays "abgeleitet". Over the first 124 roads measured (every
+  classic and part of fame 3) the level from the classes equals the
+  editorial one for 44 %, is one level off for 49 % and two or more for 7 %: the Bonette is a French D road (secondary, 3) with almost no
   cars, the Großglockner a toll road OSM calls tertiary (2) with coaches all
   summer, the Tremola sits beside the Gotthard trunk road. So the panel
   shows the road kind, which is a fact, and keeps the level for

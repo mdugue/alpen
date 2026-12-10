@@ -44,7 +44,13 @@ const minFame = Number(arg("--min-fame") || 0);
 const passes = await mustRead("passes.json");
 const routes = await mustRead("generated/routes.json");
 const stored = await mustRead("generated/road-classes.json");
-const out: Record<string, RoadClassesEntry> = flag("--refresh") ? {} : stored;
+// A route that is gone takes its classes with it: they measure a road the
+// app no longer has, and `data:check` refuses them.
+const out = new Map<string, RoadClassesEntry>(
+  Object.entries(flag("--refresh") ? {} : stored).filter(([k]) => routes[k]),
+);
+const save = () =>
+  writeData("generated/road-classes.json", Object.fromEntries(out));
 const osm = osmSource({
   log: console.log,
   overpass: !flag("--no-overpass"),
@@ -65,7 +71,7 @@ for (const pass of passes.filter(
     }),
   );
   const keys = [...stamps.keys()].filter(
-    (k) => out[k]?.route !== stamps.get(k),
+    (k) => out.get(k)?.route !== stamps.get(k),
   );
   if (keys.length === 0) continue;
   // Read per pass, not once: the run switches hosts after the first failure.
@@ -79,9 +85,11 @@ for (const pass of passes.filter(
     }));
     for (const [j, k] of keys.entries()) {
       const classes = classCounts(samples[j]!, ways);
-      // No point on a road is a miss, not a measurement: the next run asks again.
+      // No point on a road is a miss, not a measurement: the next run asks
+      // again, and an entry for an older route does not stay meanwhile.
       if (Object.keys(classes).length > 0)
-        out[k] = { classes, route: stamps.get(k)! };
+        out.set(k, { classes, route: stamps.get(k)! });
+      else out.delete(k);
     }
   } catch (error) {
     failed += 1;
@@ -89,12 +97,12 @@ for (const pass of passes.filter(
   }
   asked += 1;
   if (asked % 20 === 0) {
-    await writeData("generated/road-classes.json", out);
+    await save();
     console.log(`  ${asked} Pässe …`);
   }
 }
-await writeData("generated/road-classes.json", out);
+await save();
 console.log(
-  `\n${asked - failed} von ${asked} Pässen gelesen, ${Object.keys(out).length} Auffahrten → data/generated/road-classes.json`,
+  `\n${asked - failed} von ${asked} Pässen gelesen, ${out.size} Auffahrten → data/generated/road-classes.json`,
 );
 if (failed) process.exitCode = 1;

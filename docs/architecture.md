@@ -81,14 +81,14 @@ flowchart LR
 
 ### The four adapters, the server's one call, and the four hooks beside them
 
-| Adapter                                                      | World                                                                                                 |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `lib/hash-adapter.ts` (`useHashAdapter`, `cameraIntent`)     | the address bar: path and hash in as `load`, the selection out as `router.push`, the rest as the hash |
-| `lib/use-stored.ts` (`useStorageAdapter`, `readStoredState`) | `localStorage` and `sessionStorage`, behind `STORAGE`                                                 |
-| `components/map/apply-scene.ts`, `apply-camera.ts`           | MapLibre: the scene's difference, the camera's commands                                               |
-| `lib/use-fetch.ts` (through `lib/detail-state.ts`)           | `fetch`, as the three answers a request can give                                                      |
-| `lib/weather.ts` (`forecast`), server-only                   | Open-Meteo, the forecast, inside its cache with the quota and the cooldown                            |
-| `lib/closures.ts` (`liveClosures`), server-only              | alpen-paesse.ch, the Swiss passes' state today: one page for all of them, cached for half an hour     |
+| Adapter                                                                                            | World                                                                                                 |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `lib/hash-adapter.ts` (`useHashAdapter`, `cameraIntent`)                                           | the address bar: path and hash in as `load`, the selection out as `router.push`, the rest as the hash |
+| `lib/use-stored.ts` (`useStorageAdapter`, `readStoredState`)                                       | `localStorage` and `sessionStorage`, behind `STORAGE`                                                 |
+| `components/map/apply-scene.ts`, `apply-camera.ts`                                                 | MapLibre: the scene's difference, the camera's commands                                               |
+| `lib/use-fetch.ts` (through `lib/detail-state.ts`, and the drive row in `components/explorer.tsx`) | `fetch`, as the three answers a request can give                                                      |
+| `lib/weather.ts` (`forecast`), server-only                                                         | Open-Meteo, the forecast, inside its cache with the quota and the cooldown                            |
+| `lib/closures.ts` (`liveClosures`), server-only                                                    | alpen-paesse.ch, the Swiss passes' state today: one page for all of them, cached for half an hour     |
 
 Four more hooks touch the platform and are on the same allow-list, because
 they read it rather than decide anything with it: `lib/use-media-query.ts`

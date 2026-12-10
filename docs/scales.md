@@ -29,14 +29,14 @@ the editorial value, labelled "abgeleitet" (plan 37, `lib/measured.ts`):
 - **Difficulty** from the Fiets index of the hardest side, H²/(D·10) +
   max(0, (T − 1000)/1000) over the net rise H, the distance D and the top T,
   in metres. The cuts `FIETS_LEVELS = [1, 3, 6, 10.5]` were fitted to the
-  editorial scale: 62 % equal, 98 % at most one level apart. The index
+  editorial scale: 63 % equal, 98 % at most one level apart. The index
   cannot see a short wall (Mur de Huy: editorial 3, measured 1) and
   rewards long, high, gentle roads (Bernina: editorial 3, measured 5).
 - **Traffic** shows what OSM reads, not a level: "laut OSM meist
   Landstraße", the kind of road most of the sampled points (up to 30 per
   side) lie on. A level from the classes (`CLASS_TRAFFIC` in `scripts/analyze-scales.ts`: trunk and
   motorway 5, primary 4, secondary 3, tertiary 2, everything else 1,
-  averaged) equals the editorial one for only 39 % of the 64 classics: a
+  averaged) equals the editorial one for only 44 % of the 124 roads measured: a
   class is what a road is built for – the Bonette is a French D road, the
   Großglockner a tertiary toll road full of coaches – not how busy it is.
   Only roads `data:roadclass` has reached show the line.

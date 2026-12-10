@@ -462,17 +462,25 @@ erDiagram
 A road may lie in several areas or in none; `data:check` prints the roads in
 none as one information line.
 
+### `data/origins.json`
+
+The forty cities a drive from home starts at (plan 36): `slug`, `name`,
+`country`, `lat`, `lon` and an optional `nameEn`. A visitor picks one in the
+"Anreise" filter; `data:drive` measures from it.
+
 ## Derived data (`bun run data:build`)
 
-| File               | Key                                       | Contents                                                                                                                                                                                          |
-| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `routes.json`      | `<pass-slug>:<index>`, `tour:<tour-slug>` | Road geometry as `[lat, lon][]`                                                                                                                                                                   |
-| `profiles.json`    | `<pass-slug>:<index>`                     | km, elevation gain, average and steepest-kilometre gradient, ~100 samples                                                                                                                         |
-| `climate.json`     | `<pass-slug>`                             | 24 half-months with average temperatures and frost/snow/rain share; the verdict reads `snowPct`, `frostPct`, `wetPct` and `tmax` (`lib/status.ts`)                                                |
-| `routes-meta.json` | as `routes.json`                          | `source` (`ors` \| `osrm`) and `fetchedAt` – which router produced this route; `orsProfile` when ORS's everyday graph answered instead of the road one                                            |
-| `rejected.json`    | as `routes.json`                          | routes the quality gate refused, with the reasons, the measured values, the paid-for profile and a hash of the inputs they were routed for                                                        |
-| `summits.json`     | `<pass-slug>`                             | DEM height (`dem`) and distance to the nearest road (`roadDist`) at the pass coordinate, with the `lat`/`lon` they were read at, to catch a wrong summit point                                    |
-| `openings.json`    | `<pass-slug>`                             | from `bun run data:openings`: the opening and closing day of each past season alpen-paesse.ch records for the pass's `alpenPaesse` slug (plan 35); `lib/openings.ts` turns it into 24 open shares |
+| File                | Key                                       | Contents                                                                                                                                                                                          |
+| ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes.json`       | `<pass-slug>:<index>`, `tour:<tour-slug>` | Road geometry as `[lat, lon][]`                                                                                                                                                                   |
+| `profiles.json`     | `<pass-slug>:<index>`                     | km, elevation gain, average and steepest-kilometre gradient, ~100 samples                                                                                                                         |
+| `climate.json`      | `<pass-slug>`                             | 24 half-months with average temperatures and frost/snow/rain share; the verdict reads `snowPct`, `frostPct`, `wetPct` and `tmax` (`lib/status.ts`)                                                |
+| `routes-meta.json`  | as `routes.json`                          | `source` (`ors` \| `osrm`) and `fetchedAt` – which router produced this route; `orsProfile` when ORS's everyday graph answered instead of the road one                                            |
+| `rejected.json`     | as `routes.json`                          | routes the quality gate refused, with the reasons, the measured values, the paid-for profile and a hash of the inputs they were routed for                                                        |
+| `summits.json`      | `<pass-slug>`                             | DEM height (`dem`) and distance to the nearest road (`roadDist`) at the pass coordinate, with the `lat`/`lon` they were read at, to catch a wrong summit point                                    |
+| `drive-times.json`  | `<origin-slug>` → entity key              | from `bun run data:drive`: minutes by car from each origin to every road (its nearest ascent start), loop, town and area (its nearest base town), `null` where no road leads (plan 36)            |
+| `road-classes.json` | `<pass-slug>:<index>`                     | from `bun run data:roadclass`: how many sampled points of the ascent lie on each OSM road class, with the `geometryHash` of the route they were sampled from (plan 37)                            |
+| `openings.json`     | `<pass-slug>`                             | from `bun run data:openings`: the opening and closing day of each past season alpen-paesse.ch records for the pass's `alpenPaesse` slug (plan 35); `lib/openings.ts` turns it into 24 open shares |
 
 A profile's samples are ~100 points of the ascent's road geometry, taken at
 `Math.round(i * step)` of `routes.json` (`lib/profile.ts`). The coordinate of a

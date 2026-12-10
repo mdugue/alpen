@@ -63,9 +63,16 @@ export const measuredDifficulty = (
  * is built for, not how many cars use it – which is why the panel names it
  * and derives no level from it (plan 37, `bun run analyze:scales`).
  */
-export type RoadWord = "trunk" | "primary" | "secondary" | "tertiary" | "minor";
+export const ROAD_WORDS = [
+  "trunk",
+  "primary",
+  "secondary",
+  "tertiary",
+  "minor",
+] as const;
+export type RoadWord = (typeof ROAD_WORDS)[number];
 
-const ROAD_WORDS: Partial<Record<string, RoadWord>> = {
+const WORD_OF_CLASS: Partial<Record<string, RoadWord>> = {
   motorway: "trunk",
   primary: "primary",
   secondary: "secondary",
@@ -73,7 +80,8 @@ const ROAD_WORDS: Partial<Record<string, RoadWord>> = {
   trunk: "trunk",
 };
 
-export const roadWordOf = (cls: string): RoadWord => ROAD_WORDS[cls] ?? "minor";
+export const roadWordOf = (cls: string): RoadWord =>
+  WORD_OF_CLASS[cls] ?? "minor";
 
 /**
  * The kind of road a pass mostly runs on: the word most of its sampled
@@ -84,26 +92,16 @@ export const roadKind = (
   pass: Pass,
   classes: Partial<Record<string, { classes: RoadClasses }>>,
 ): RoadWord | null => {
-  const counts: Record<RoadWord, number> = {
-    minor: 0,
-    primary: 0,
-    secondary: 0,
-    tertiary: 0,
-    trunk: 0,
-  };
+  const counts = new Map<RoadWord, number>();
   for (const [i] of pass.ascents.entries())
     for (const [cls, k] of Object.entries(
       classes[ascentKey(pass.slug, i)]?.classes ?? {},
     ))
-      counts[roadWordOf(cls)] += k;
+      counts.set(roadWordOf(cls), (counts.get(roadWordOf(cls)) ?? 0) + k);
   let main: RoadWord | null = null;
-  for (const word of [
-    "trunk",
-    "primary",
-    "secondary",
-    "tertiary",
-    "minor",
-  ] as const)
-    if (counts[word] > (main ? counts[main] : 0)) main = word;
+  // Coarsest first, and only a larger count overtakes: a tie stays coarse.
+  for (const word of ROAD_WORDS)
+    if ((counts.get(word) ?? 0) > (main ? (counts.get(main) ?? 0) : 0))
+      main = word;
   return main;
 };
