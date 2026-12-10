@@ -8,12 +8,12 @@ import {
   destinationsOfTown,
 } from "@/lib/destination";
 import type { Bases, BaseVerdict, DerivedVerdict } from "@/lib/destination";
-import { portraitOf, profilesOf, roadClassesOf } from "@/lib/detail-state";
+import { portraitOf, profilesOf, roadKindOf } from "@/lib/detail-state";
 import type { DetailState } from "@/lib/detail-state";
 import { driveText } from "@/lib/drive";
 import { fill, surfaceWord } from "@/lib/i18n";
 import type { Messages } from "@/lib/i18n";
-import { measuredDifficulty, measuredTraffic } from "@/lib/measured";
+import { measuredDifficulty } from "@/lib/measured";
 import type { PageBundle } from "@/lib/page-data";
 import { periodIndex, periodLabel } from "@/lib/period";
 import { crossingOf } from "@/lib/portrait";
@@ -327,7 +327,7 @@ const measuredText = (
 ): PassModel["sentences"]["measured"] => {
   const say = w.panel.rating.measured;
   const difficulty = measuredDifficulty(pass, profilesOf(detail));
-  const traffic = measuredTraffic(pass, roadClassesOf(detail));
+  const road = roadKindOf(detail);
   return {
     difficulty:
       difficulty &&
@@ -335,7 +335,7 @@ const measuredText = (
         fiets: fmt(difficulty.fiets, 1, w.lang),
         level: difficulty.level,
       }),
-    traffic: traffic && fill(say.traffic, { road: say.road[traffic.main] }),
+    traffic: road && fill(say.traffic, { road: say.road[road] }),
   };
 };
 

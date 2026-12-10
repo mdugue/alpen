@@ -180,6 +180,10 @@ const SideText = ({ side }: { side: SidePortrait }) => {
 };
 
 /** What a pass shows, from its model and nothing else. */
+/** What the data says beside an editorial rating (plan 37); nothing where it says nothing. */
+const MeasuredNote = ({ text }: { text: string | null }) =>
+  text ? <span className="text-muted-foreground text-2xs">{text}</span> : null;
+
 export const PassDetail = ({
   model,
   actions,
@@ -254,11 +258,7 @@ export const PassDetail = ({
                 t.panel.rating.difficulty,
                 <span key="d" className="flex flex-wrap items-center gap-x-2">
                   <Rating value={pass.difficulty} />
-                  {measured.difficulty && (
-                    <span className="text-muted-foreground text-2xs">
-                      {measured.difficulty}
-                    </span>
-                  )}
+                  <MeasuredNote text={measured.difficulty} />
                 </span>,
               ],
               [
@@ -268,11 +268,7 @@ export const PassDetail = ({
                   <span className="text-muted-foreground text-xs">
                     {t.panel.rating.trafficLevel[pass.traffic]}
                   </span>
-                  {measured.traffic && (
-                    <span className="text-muted-foreground text-2xs">
-                      {measured.traffic}
-                    </span>
-                  )}
+                  <MeasuredNote text={measured.traffic} />
                 </span>,
               ],
             ] as [string, React.ReactNode][]

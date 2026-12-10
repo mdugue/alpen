@@ -33,7 +33,7 @@ export const CANDIDATE_RADIUS = 6;
  * Distance in km from a point to a segment, on a local flat projection – the
  * segments are metres to a few hundred metres long, so the error is nil.
  */
-const toSegment = (p: LatLon, a: LatLon, b: LatLon) => {
+export const toSegment = (p: LatLon, a: LatLon, b: LatLon) => {
   const k = Math.cos((p.lat * Math.PI) / 180);
   const ax = (a.lon - p.lon) * k;
   const ay = a.lat - p.lat;

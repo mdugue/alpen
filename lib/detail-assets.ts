@@ -18,6 +18,8 @@ import type {
 // derivation both hash sides share lives in `lib/profile.ts` (it reaches
 // `lib/geo.ts`) and not in this file.
 import { canonicalJson, derivedDir } from "./derived-file";
+import { roadKind } from "./measured";
+import type { RoadWord } from "./measured";
 import { ascentKey, entityKey } from "./route-key";
 
 /**
@@ -66,11 +68,11 @@ export interface DetailData {
    */
   portrait?: PassPortrait;
   /**
-   * What OSM classes the road under each ascent as (plan 37), keyed like the
-   * profiles: the measured half of the traffic scale, read by the one panel
-   * that shows it (`measuredTraffic`).
+   * The kind of road OSM takes the pass for (plan 37, `roadKind`), worked out
+   * here from `road-classes.json` so the file carries one word, not the
+   * counts behind it.
    */
-  roadClasses?: Record<string, RoadClasses>;
+  roadKind?: RoadWord;
 }
 
 /** What the page knows about one entity's detail file before fetching it. */
@@ -159,7 +161,7 @@ export const detailAssets = (
   profiles: Record<string, ProfileWithCoords>,
   photos: Photos,
   portraits: Portraits,
-  roadClasses: Partial<Record<string, { classes: RoadClasses }>> = {},
+  roadClasses: Partial<Record<string, { classes: RoadClasses }>>,
 ): { files: DetailFile[]; assets: DetailAssets } => {
   const files: DetailFile[] = [];
   const assets: DetailAssets = {};
@@ -183,17 +185,12 @@ export const detailAssets = (
       if (profile) own[key] = profile;
     }
     const portrait = portraits[pass.slug];
-    const classes: Record<string, RoadClasses> = {};
-    for (const [i] of pass.ascents.entries()) {
-      const key = ascentKey(pass.slug, i);
-      const entry = roadClasses[key];
-      if (entry) classes[key] = entry.classes;
-    }
+    const kind = roadKind(pass, roadClasses);
     add("pass", pass.slug, {
       photos: photos[entityKey("pass", pass.slug)] ?? [],
       ...(portrait ? { portrait } : {}),
       ...(Object.keys(own).length ? { profiles: own } : {}),
-      ...(Object.keys(classes).length ? { roadClasses: classes } : {}),
+      ...(kind ? { roadKind: kind } : {}),
     });
   }
   for (const tour of tours)

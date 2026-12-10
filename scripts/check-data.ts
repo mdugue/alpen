@@ -27,7 +27,7 @@
  * what it fetched.
  */
 import { insideOf, isMember } from "../lib/destination";
-import { driveTargets } from "../lib/drive";
+import { driveKeys } from "../lib/drive";
 import { haversine } from "../lib/geo";
 import { DE } from "../lib/i18n/dictionaries";
 import { measuredWindow, openingSummary } from "../lib/openings";
@@ -74,10 +74,10 @@ import type {
 } from "./lib/decide";
 import { ORS_KEY } from "./lib/hosts";
 import { misquotedIn } from "./lib/quoted";
-import { routeStamp } from "./lib/road-classes";
 import {
   checkRoadAscent,
   checkTour,
+  geometryHash,
   limitsJudged,
   suspectPoint,
   withProfile,
@@ -874,15 +874,10 @@ if (passes && portraits) {
 // loop, town and area – a target added since the last `data:drive` would
 // pass the drive chip never, which reads as "too far" rather than "unknown".
 if (origins && drive && passes && tours && towns && destinations) {
-  const keys = new Set([
-    ...driveTargets(passes, tours, towns, destinations).map((t) => t.key),
-    ...destinations.map((d) => entityKey("destination", d.slug)),
-  ]);
+  const keys = driveKeys(passes, tours, towns, destinations);
   for (const o of origins) {
     const row = drive[o.slug];
-    const missing = row
-      ? [...keys].filter((k) => !(k in row)).length
-      : keys.size;
+    const missing = row ? keys.filter((k) => !(k in row)).length : keys.length;
     if (missing)
       warnings.push(
         `Anreise ab ${o.slug}: ${missing} Ziele ohne Fahrzeit (bun run data:drive)`,
@@ -899,7 +894,7 @@ if (roadClasses && routes) {
       `road-classes.json: ${orphans.length} Auffahrten ohne Route (${orphans.slice(0, 3).join(", ")} …) – bun run data:roadclass --refresh`,
     );
   const stale = Object.entries(roadClasses).filter(
-    ([k, e]) => routes[k] && e.route !== routeStamp(routes[k]),
+    ([k, e]) => routes[k] && e.route !== geometryHash(routes[k]),
   ).length;
   if (stale)
     warnings.push(

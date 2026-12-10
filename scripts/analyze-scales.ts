@@ -22,18 +22,45 @@ import classesJson from "../data/generated/road-classes.json" with { type: "json
  * section.
  */
 import passesJson from "../data/passes.json" with { type: "json" };
-import { measuredDifficulty, measuredTraffic } from "../lib/measured";
+import { measuredDifficulty, roadWordOf } from "../lib/measured";
+import { ascentKey } from "../lib/route-key";
 import * as S from "../lib/schema";
 import type { Pass } from "../lib/types";
 
 const passes = S.Passes.parse(passesJson);
 const profiles = S.Profiles.parse(profilesJson);
-const classes = Object.fromEntries(
-  Object.entries(S.RoadClassesFile.parse(classesJson)).map(([k, e]) => [
-    k,
-    e.classes,
-  ]),
-);
+const classes = S.RoadClassesFile.parse(classesJson);
+
+/**
+ * How busy each OSM class would be on the editorial scale – the level the
+ * panel does not show, kept here to measure how far it is from the
+ * judgement: a trunk road is a valley's through route, a primary road the
+ * regional one, down to the lanes nobody drives unless they live there.
+ */
+const CLASS_TRAFFIC: Partial<Record<string, number>> = {
+  motorway: 5,
+  primary: 4,
+  secondary: 3,
+  tertiary: 2,
+  trunk: 5,
+};
+
+/** The mean class level over every sampled point of a pass, and the share of each kind of road. */
+const trafficOf = (pass: Pass) => {
+  const counts: Record<string, number> = {};
+  let n = 0;
+  let sum = 0;
+  for (const [i] of pass.ascents.entries())
+    for (const [cls, k] of Object.entries(
+      classes[ascentKey(pass.slug, i)]?.classes ?? {},
+    )) {
+      const word = roadWordOf(cls);
+      counts[word] = (counts[word] ?? 0) + k;
+      n += k;
+      sum += (CLASS_TRAFFIC[cls] ?? 1) * k;
+    }
+  return n === 0 ? null : { counts, level: Math.round(sum / n), n };
+};
 const all = process.argv.includes("--all");
 
 const report = (
@@ -91,16 +118,15 @@ report(
 report(
   "Verkehr (Straßenklasse laut OSM)",
   passes.flatMap((pass) => {
-    const m = measuredTraffic(pass, classes);
+    const m = trafficOf(pass);
     return m
       ? [
           {
             editorial: pass.traffic,
             level: m.level,
-            note: Object.entries(m.shares)
-              .filter(([, x]) => x > 0)
+            note: Object.entries(m.counts)
               .toSorted((a, b) => b[1] - a[1])
-              .map(([c, s]) => `${c} ${Math.round(s * 100)} %`)
+              .map(([c, k]) => `${c} ${Math.round((k / m.n) * 100)} %`)
               .join(", "),
             pass,
           },

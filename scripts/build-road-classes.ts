@@ -12,15 +12,14 @@
  * points, asks OSM once per pass for the `highway` ways within `ASK_KM` of
  * them, and counts per ascent how many points lie on each class →
  * `data/generated/road-classes.json`, with a stamp of the route
- * (`routeStamp`) so a re-routed ascent is measured again. OSM is Overpass
+ * (`geometryHash`) so a re-routed ascent is measured again. OSM is Overpass
  * first and the map API once Overpass has failed (`osmSource`,
  * scripts/lib/osm.ts); the map API answers one point per request, so a run
  * on it samples `FALLBACK_SAMPLES` points instead – coarser, but a mean over
  * eight points still lands on the same level. What a run gets is written
  * every twenty passes, so a host that gives up mid-run loses little; the
- * next run takes up where it stopped. The app turns the counts into the
- * measured traffic level beside the editorial one (`measuredTraffic`,
- * lib/measured.ts).
+ * next run takes up where it stopped. The detail files turn the counts
+ * into the kind of road the panel names (`roadKind`, lib/measured.ts).
  */
 import { ascentKey } from "../lib/route-key";
 import type { RoadClassesEntry } from "../lib/types";
@@ -31,10 +30,10 @@ import {
   ASK_KM,
   SAMPLES,
   classCounts,
-  routeStamp,
   samplePoints,
 } from "./lib/road-classes";
 import { liveTransport } from "./lib/transport";
+import { geometryHash } from "./lib/validate";
 
 const flag = (name: string) => process.argv.includes(name);
 const arg = (name: string) =>
@@ -58,9 +57,16 @@ for (const pass of passes.filter(
   (p) => p.slug.includes(only) && p.fame >= minFame,
 )) {
   // An ascent is measured again when its route changed since (principle 4).
-  const keys = pass.ascents
-    .map((_, i) => ascentKey(pass.slug, i))
-    .filter((k) => routes[k] && out[k]?.route !== routeStamp(routes[k]));
+  const stamps = new Map(
+    pass.ascents.flatMap((_, i) => {
+      const k = ascentKey(pass.slug, i);
+      const geom = routes[k];
+      return geom ? [[k, geometryHash(geom)] as const] : [];
+    }),
+  );
+  const keys = [...stamps.keys()].filter(
+    (k) => out[k]?.route !== stamps.get(k),
+  );
   if (keys.length === 0) continue;
   // Read per pass, not once: the run switches hosts after the first failure.
   const n = osm.fallback === null ? SAMPLES : FALLBACK_SAMPLES;
@@ -75,7 +81,7 @@ for (const pass of passes.filter(
       const classes = classCounts(samples[j]!, ways);
       // No point on a road is a miss, not a measurement: the next run asks again.
       if (Object.keys(classes).length > 0)
-        out[k] = { classes, route: routeStamp(routes[k]!) };
+        out[k] = { classes, route: stamps.get(k)! };
     }
   } catch (error) {
     failed += 1;

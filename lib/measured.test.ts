@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  fietsIndex,
-  measuredDifficulty,
-  measuredTraffic,
-} from "@/lib/measured";
+import { fietsIndex, measuredDifficulty, roadKind } from "@/lib/measured";
 import type { ElevationProfile } from "@/lib/types";
 import { makePass } from "@/test/fixtures";
 
@@ -53,38 +49,30 @@ describe("measuredDifficulty", () => {
   });
 });
 
-describe("measuredTraffic", () => {
-  test("is the mean class over every side's points, rounded to the scale", () => {
-    const m = measuredTraffic(twoSides, {
-      "zwei:0": { secondary: 6 },
-      "zwei:1": { primary: 2, tertiary: 2 },
-    });
-    // (6·3 + 2·4 + 2·2) / 10 = 3.
-    expect(m?.level).toBe(3);
-    expect(m?.main).toBe("secondary");
-    expect(m?.shares).toEqual({
-      minor: 0,
-      primary: 0.2,
-      secondary: 0.6,
-      tertiary: 0.2,
-      trunk: 0,
-    });
+const at = (classes: Record<string, number>) => ({ classes, route: "x" });
+
+describe("roadKind", () => {
+  test("is the kind most points of every side lie on", () => {
+    expect(
+      roadKind(twoSides, {
+        "zwei:0": at({ secondary: 6 }),
+        "zwei:1": at({ primary: 2, tertiary: 2 }),
+      }),
+    ).toBe("secondary");
   });
 
-  test("a motorway reads as a trunk road, an unknown class as the quietest", () => {
+  test("a motorway is a trunk road, an unknown class a minor one, and a tie goes to the coarser", () => {
+    expect(roadKind(twoSides, { "zwei:0": at({ motorway: 4 }) })).toBe("trunk");
+    expect(roadKind(twoSides, { "zwei:0": at({ pedestrian: 4 }) })).toBe(
+      "minor",
+    );
     expect(
-      measuredTraffic(twoSides, { "zwei:0": { motorway: 4 } }),
-    ).toMatchObject({
-      level: 5,
-      main: "trunk",
-    });
-    expect(
-      measuredTraffic(twoSides, { "zwei:0": { pedestrian: 4 } })?.level,
-    ).toBe(1);
+      roadKind(twoSides, { "zwei:0": at({ primary: 2, residential: 2 }) }),
+    ).toBe("primary");
   });
 
   test("is null without a sampled point", () => {
-    expect(measuredTraffic(twoSides, {})).toBeNull();
-    expect(measuredTraffic(twoSides, { "zwei:0": {} })).toBeNull();
+    expect(roadKind(twoSides, {})).toBeNull();
+    expect(roadKind(twoSides, { "zwei:0": at({}) })).toBeNull();
   });
 });

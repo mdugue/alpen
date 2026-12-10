@@ -82,13 +82,22 @@ export const areaDrive = (row: DriveRow, d: Destination): number | null => {
     : (row[entityKey("destination", d.slug)] ?? null);
 };
 
-/** The drive to one entity, in minutes; `undefined` while no table is loaded, `null` where no road leads. */
-export const driveOf = (
-  row: DriveRow | null,
-  kind: EntityKind,
-  slug: string,
-): number | null | undefined =>
-  row ? (row[entityKey(kind, slug)] ?? null) : undefined;
+/**
+ * Every key a drive row holds: each target, and every area – the ones with
+ * base towns are filled by `areaDrive` rather than measured. What
+ * `data:drive` writes and `data:check` holds the rows to.
+ */
+export const driveKeys = (
+  passes: readonly Pass[],
+  tours: readonly Tour[],
+  towns: readonly Town[],
+  destinations: readonly Destination[],
+): string[] => [
+  ...new Set([
+    ...driveTargets(passes, tours, towns, destinations).map((t) => t.key),
+    ...destinations.map((d) => entityKey("destination", d.slug)),
+  ]),
+];
 
 /**
  * Whether an entity passes the drive chip. Without a chip, or while the
@@ -103,7 +112,7 @@ export const withinDrive = (
   slug: string,
 ): boolean => {
   if (maxHours === DRIVE_NONE || !row) return true;
-  const minutes = driveOf(row, kind, slug);
+  const minutes = row[entityKey(kind, slug)];
   return minutes !== null && minutes !== undefined && minutes <= maxHours * 60;
 };
 
@@ -144,8 +153,8 @@ export const driveText = (
   w: Messages,
 ): string | null => {
   const o = originBySlug(origin);
-  const minutes = driveOf(row, kind, slug);
-  if (!o || minutes === undefined) return null;
+  if (!o || !row) return null;
+  const minutes = row[entityKey(kind, slug)] ?? null;
   const name = originName(o, w.lang);
   return minutes === null
     ? fill(w.panel.drive.noRoad, { origin: name })

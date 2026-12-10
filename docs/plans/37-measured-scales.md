@@ -55,7 +55,7 @@ routes.json ─data:roadclass (OSM)─▶ road-classes.json ┘        └─▶
   shows the road kind, which is a fact, and keeps the level for
   `analyze:scales`.
 - Each entry records a stamp of the route it was sampled from
-  (`routeStamp`): a re-routed ascent is measured again by the next run, and
+  (`geometryHash`, the hash the profiles are held to): a re-routed ascent is measured again by the next run, and
   `data:check` warns until it is – the rule `meta.inputs` keeps for routes.
   A point on no road is a miss, not a measurement, and is asked again.
 - Both travel in the detail file (`DetailData.roadClasses` beside the

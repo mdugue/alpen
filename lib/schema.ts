@@ -679,7 +679,7 @@ export const DriveTimes = z.record(Slug, DriveRow);
 export const RoadClasses = z.record(z.string(), z.number().int().min(0));
 /**
  * One ascent's classes, and the route they were sampled from: `route` is a
- * stamp of the stored geometry (`routeStamp`, scripts/lib/road-classes.ts),
+ * stamp of the stored geometry (`geometryHash`, scripts/lib/validate.ts – the hash the profiles are held to),
  * so a re-routed ascent is measured again by the next `data:roadclass`
  * instead of keeping the classes of a road it no longer runs on – the same
  * rule as `meta.inputs` for the routes.

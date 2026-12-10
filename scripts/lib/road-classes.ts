@@ -4,7 +4,9 @@
  * of the nearest `highway` way within `SNAP_M`. Pure, so the matching is
  * table-tested without Overpass (`road-classes.test.ts`).
  */
+import { sampleIndices } from "../../lib/profile";
 import type { LatLon, RoadClasses, RouteGeometry } from "../../lib/types";
+import { toSegment } from "./locate";
 
 /** Points per ascent: one every few hundred metres on a typical climb. */
 export const SAMPLES = 30;
@@ -21,36 +23,17 @@ export const ASK_KM = 0.15;
 export const SNAP_M = 25;
 
 /** `n` points evenly spaced by index along a route, its ends included. */
-export const samplePoints = (geom: RouteGeometry, n = SAMPLES): LatLon[] => {
-  if (geom.length === 0) return [];
-  const step = (geom.length - 1) / Math.max(n - 1, 1);
-  return Array.from({ length: Math.min(n, geom.length) }, (_, i) => {
-    const [lat, lon] = geom[Math.round(i * step)]!;
+export const samplePoints = (geom: RouteGeometry, n = SAMPLES): LatLon[] =>
+  sampleIndices(geom.length, n).map((i) => {
+    const [lat, lon] = geom[i]!;
     return { lat, lon };
   });
-};
 
 /** A way as the matching needs it: its class and its points. */
 export interface ClassedWay {
   highway: string;
   geometry: LatLon[];
 }
-
-const M_PER_DEG = 111_320;
-
-/** Metres from a point to a segment, on a plane fitted at the point. */
-const toSegment = (p: LatLon, a: LatLon, b: LatLon): number => {
-  const kx = M_PER_DEG * Math.cos((p.lat * Math.PI) / 180);
-  const ax = (a.lon - p.lon) * kx;
-  const ay = (a.lat - p.lat) * M_PER_DEG;
-  const bx = (b.lon - p.lon) * kx;
-  const by = (b.lat - p.lat) * M_PER_DEG;
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len = dx * dx + dy * dy;
-  const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
-  return Math.hypot(ax + t * dx, ay + t * dy);
-};
 
 /** The class of the nearest way within `SNAP_M`, or `null` when none is that near. */
 export const classAt = (
@@ -61,7 +44,7 @@ export const classAt = (
   let dist = SNAP_M;
   for (const w of ways)
     for (let i = 1; i < w.geometry.length; i += 1) {
-      const d = toSegment(p, w.geometry[i - 1]!, w.geometry[i]!);
+      const d = toSegment(p, w.geometry[i - 1]!, w.geometry[i]!) * 1000;
       if (d <= dist) {
         dist = d;
         best = w.highway;
@@ -82,11 +65,3 @@ export const classCounts = (
   }
   return out;
 };
-
-/**
- * A stamp of the geometry a sample was taken from, stored beside the counts
- * (`RoadClassesEntry.route`): a route that changes gets a new stamp, and
- * the next run measures it again.
- */
-export const routeStamp = (geom: RouteGeometry): string =>
-  Bun.hash(JSON.stringify(geom)).toString(36);

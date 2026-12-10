@@ -34,7 +34,7 @@ the editorial value, labelled "abgeleitet" (plan 37, `lib/measured.ts`):
   rewards long, high, gentle roads (Bernina: editorial 3, measured 5).
 - **Traffic** shows what OSM reads, not a level: "laut OSM meist
   Landstraße", the kind of road most of the sampled points (up to 30 per
-  side) lie on. A level from the classes (`CLASS_TRAFFIC`: trunk and
+  side) lie on. A level from the classes (`CLASS_TRAFFIC` in `scripts/analyze-scales.ts`: trunk and
   motorway 5, primary 4, secondary 3, tertiary 2, everything else 1,
   averaged) equals the editorial one for only 39 % of the 64 classics: a
   class is what a road is built for – the Bonette is a French D road, the
